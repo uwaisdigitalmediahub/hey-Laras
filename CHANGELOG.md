@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — 27 Desember 2026
+Perbaikan: ChatGPT Desktop "Tidak ditemukan" di Mac yang memakai aplikasi ChatGPT baru.
+- Sejak Juli 2026 aplikasi ChatGPT untuk Mac adalah aplikasi baru (gabungan Chat, Work, dan Codex) dengan bundle id `com.openai.codex`. Versi 1.1.0 hanya mencari aplikasi lama (`com.openai.chat`, kini ChatGPT Classic), jadi aplikasi baru tidak terdeteksi.
+- Laras kini mencari keduanya lewat Launch Services dan folder Applications (termasuk ~/Applications dan Setapp), mengabaikan salinan di Tempat Sampah atau DMG, dan secara bawaan mengutamakan ChatGPT baru. Pilihan Aplikasi (Otomatis / ChatGPT baru / Classic / bundle id lain) ada di halaman ChatGPT Voice.
+- ChatGPT baru: Laras membuka pohon aksesibilitas Electron, mencari tombol Voice, lalu memakai pintasan bawaan ChatGPT "Start voice mode" (Control + Shift + V, dibaca dari aplikasi versi 26.1218) dan memverifikasi hasilnya. Aplikasi baru tidak punya deep link Voice.
+- ChatGPT Classic tetap memakai deep link `chatgpt://new-voice-conversation` dan tombol Voice.
+- Halaman ChatGPT Voice dan Diagnostik menampilkan jenis aplikasi, bundle id, semua salinan yang ditemukan, dan lokasi yang diperiksa bila tidak ditemukan.
+
 ## 1.1.0 — 27 Desember 2026
 Tahap 6–8.
 - **AI provider opsional:** Google Gemini, DeepSeek, OpenAI API, Ollama lokal, gateway OpenClaw lokal. API key di Keychain, base URL, model (ambil daftar model dari kunci), temperature, max tokens, timeout, uji koneksi gratis (daftar model), pencatatan token dan perkiraan biaya. API berbayar hanya dipakai setelah persetujuan eksplisit. Bawaan tetap ChatGPT Desktop Voice.

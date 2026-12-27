@@ -1,6 +1,6 @@
 # Hey Laras – Personal AI Assistant for macOS
 
-Asisten suara pribadi untuk Mac, dioptimalkan untuk **Mac mini M4**. Ucapkan **"Hey Laras"**, dan Laras membuka **ChatGPT Desktop** lalu menyalakan **Voice Conversation** otomatis dengan akun ChatGPT yang sudah login. Fungsi utama tidak memakai API berbayar.
+Asisten suara pribadi untuk Mac, dioptimalkan untuk **Mac mini M4**. Ucapkan **"Hey Laras"**, dan Laras membuka **aplikasi ChatGPT** (ChatGPT baru `com.openai.codex` atau ChatGPT Classic `com.openai.chat`) lalu menyalakan **Voice** otomatis dengan akun ChatGPT yang sudah login. Fungsi utama tidak memakai API berbayar.
 
 ## Cara kerja singkat
 1. Laras mendengarkan di latar belakang (menu bar). Deteksi wake word berjalan **lokal** di Mac (Apple Speech on-device + deteksi aktivitas suara). Audio tidak disimpan dan tidak dikirim sebelum Anda memanggil.

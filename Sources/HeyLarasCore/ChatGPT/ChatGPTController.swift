@@ -337,6 +337,7 @@ public final class ChatGPTController {
         if unified {
             // ChatGPT baru berbasis Electron: pohon aksesibilitasnya baru terbuka bila diminta.
             ax.setBool("AXManualAccessibility", true)
+            ax.setBool("AXEnhancedUserInterface", true)
         }
         LarasLog.shared.info("chatgpt", "Memakai \(found.flavor.label) \(found.version) di \(appURL.path)")
 
@@ -574,13 +575,18 @@ public final class ChatGPTController {
         guard AXPermission.isTrusted else { return "Izin Aksesibilitas belum diberikan." }
         guard let app = runningApp else { return "ChatGPT Desktop tidak sedang berjalan. Buka dulu, lalu pindai lagi." }
         let ax = AXNode.application(pid: app.processIdentifier)
-        if app.bundleIdentifier != ChatGPTConfig.classicBundleID { ax.setBool("AXManualAccessibility", true); currentFlavor = .unified } else { currentFlavor = .classic }
+        if app.bundleIdentifier != ChatGPTConfig.classicBundleID {
+            ax.setBool("AXManualAccessibility", true); ax.setBool("AXEnhancedUserInterface", true); currentFlavor = .unified
+        } else { currentFlavor = .classic }
         var out = "ChatGPT pid \(app.processIdentifier) (\(app.bundleIdentifier ?? "?"))\n"
         if let bar = ax.menuBar { out += "== Menu ==\n" + AXFinder.dump(bar, maxNodes: 1200) + "\n" }
         for (i, w) in ax.windows.enumerated() {
             out += "== Jendela \(i + 1): \(w.title) ==\n" + AXFinder.dump(w) + "\n"
         }
-        let voice = ax.windows.flatMap { AXFinder.candidates(in: $0, matcher: voiceMatcher) }
+        var roles: [String: Int] = [:]
+        for w in ax.windows { w.walk(maxNodes: 12000) { n, _ in roles[n.role, default: 0] += 1; return true } }
+        out += "== Jumlah elemen per peran ==\n" + roles.sorted { $0.value > $1.value }.prefix(15).map { "\($0.key): \($0.value)" }.joined(separator: ", ") + "\n"
+        let voice = ax.windows.flatMap { AXFinder.candidates(in: $0, matcher: voiceMatcher, maxNodes: 12000) }
         out += "\n== Kandidat tombol Voice ==\n" + (voice.isEmpty ? "(tidak ada)" : voice.prefix(5).map { "\($0.score) \($0.role): \($0.label)" }.joined(separator: "\n"))
         let active = ax.windows.flatMap { AXFinder.candidates(in: $0, matcher: activeMatcher) }
         out += "\n== Tanda Voice aktif ==\n" + (active.isEmpty ? "(tidak ada)" : active.prefix(5).map { "\($0.role): \($0.label)" }.joined(separator: "\n"))

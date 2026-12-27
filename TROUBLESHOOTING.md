@@ -22,3 +22,13 @@
 1. *Diagnostik > Buat laporan > Salin* (tidak berisi API key atau isi percakapan).
 2. Bila soal ChatGPT: *Pindai UI ChatGPT* (perhatikan: label tombol sidebar bisa memuat judul percakapan).
 3. Versi macOS dan versi ChatGPT tampil di laporan.
+
+## ChatGPT Desktop "Tidak ditemukan"
+- Hey Laras v1.1.0 hanya mengenali aplikasi lama (`com.openai.chat`). Aplikasi ChatGPT baru (versi 26.x) memakai `com.openai.codex`. Perbarui ke v1.1.1 atau lebih baru.
+- Pastikan ChatGPT ada di folder Applications (bukan masih di DMG atau Downloads), buka sekali, lalu tekan **Periksa ulang**. Halaman ChatGPT Voice menampilkan lokasi yang diperiksa.
+- Bila memakai bundle id lain, pilih Aplikasi > Bundle ID lain.
+
+## ChatGPT baru terbuka, tetapi Voice tidak menyala
+- Pastikan sudah login di ChatGPT dan Voice tersedia di akun itu.
+- Laras memakai pintasan bawaan Voice ChatGPT Control + Shift + V. Bila Anda mengubah pintasan itu di pengaturan ChatGPT, isi pintasan yang sama di halaman ChatGPT Voice.
+- Buka Diagnostik > Pindai UI ChatGPT saat ChatGPT terbuka untuk melihat label tombol, lalu sesuaikan pola label "ChatGPT baru".
