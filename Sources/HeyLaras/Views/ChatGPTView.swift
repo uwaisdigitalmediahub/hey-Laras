@@ -18,8 +18,9 @@ struct ChatGPTView: View {
                     StatRow(label: "Sedang berjalan", value: i.running ? "Ya" : "Tidak")
                     StatRow(label: "Skema URL", value: i.urlSchemes.isEmpty ? "Tidak ada" : i.urlSchemes.joined(separator: ", "))
                 }
-                Text("Hasil pemeriksaan: per Desember 2026 OpenAI belum menyediakan pintasan keyboard, URL scheme, atau App Intents untuk menyalakan Voice. Karena itu Laras memakai metode B (Aksesibilitas): mencari tombol Voice dari labelnya, membedakannya dari tombol dikte, lalu menekan dan memverifikasinya.")
+                Text("Hasil pemeriksaan (Desember 2026, ChatGPT 1.2026.183): tidak ada pintasan keyboard, App Intents, atau AppleScript untuk Voice. Aplikasi mendaftarkan skema chatgpt:// dan bineranya memuat rute chatgpt://new-voice-conversation, tetapi rute itu belum didokumentasikan OpenAI. Laras mencoba rute itu dulu (metode A) dan selalu memverifikasi hasilnya; bila tidak terbukti aktif, Laras menekan tombol Voice lewat Aksesibilitas (metode B).")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Toggle("Coba deep link chatgpt://new-voice-conversation dulu (metode A)", isOn: $engine.settings.chatgpt.useDeepLink)
                 HStack {
                     Button("Periksa ulang") { engine.refreshChatGPTInfo() }
                     Button(testing ? "Menguji…" : "Test ChatGPT Voice") {

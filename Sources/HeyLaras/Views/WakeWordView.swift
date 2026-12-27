@@ -64,6 +64,11 @@ struct WakeWordView: View {
                 Label(st.message, systemImage: st.onDevice ? "checkmark.seal" : "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(st.onDevice ? .green : .orange)
                 Toggle("Pilih bahasa lokal lain secara otomatis bila bahasa ini belum tersedia", isOn: $engine.settings.autoLocaleFallback)
+                Toggle("Model bahasa khusus untuk \"Laras\" (dibuat di Mac ini)", isOn: $engine.settings.customLanguageModel)
+                if engine.settings.customLanguageModel {
+                    Text(engine.languageModelActive ? "Model khusus aktif." : "Model khusus disiapkan saat mulai mendengarkan.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 if !engine.activeLocale.isEmpty {
                     Text("Sedang dipakai: \(engine.activeLocale). Pengenal bahasa Inggris (en-ID / en-US) juga mengenali \"Hey Laras\" dengan baik.")
                         .font(.caption).foregroundStyle(.secondary)

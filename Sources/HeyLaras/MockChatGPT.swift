@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Carbon
 
 /// Jendela tiruan ChatGPT untuk uji otomatis di CI (dibuka dengan --mock-chatgpt).
 /// Punya tombol Dikte (harus diabaikan) dan tombol Voice (harus ditekan).
@@ -11,7 +12,9 @@ enum MockChatGPT {
         NSApp.setActivationPolicy(.regular)
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 360), styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.title = "Mock ChatGPT"
-        w.contentView = NSHostingView(rootView: MockChatGPTView())
+        w.contentView = NSHostingView(rootView: MockChatGPTView(state: MockState.shared))
+        NSAppleEventManager.shared().setEventHandler(MockTarget.shared, andSelector: #selector(MockTarget.handleURL(_:reply:)),
+                                                     forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
         w.center()
         w.makeKeyAndOrderFront(nil)
         window = w
@@ -37,14 +40,29 @@ enum MockChatGPT {
     }
 }
 
+final class MockState: ObservableObject {
+    static let shared = MockState()
+    @Published var voice = false
+    @Published var dictated = false
+}
+
 final class MockTarget: NSObject {
     static let shared = MockTarget()
+    @objc func handleURL(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+        let url = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue ?? ""
+        MainActor.assumeIsolated {
+            MockChatGPT.log("URL \(url)")
+            if url.contains("new-voice-conversation") { MockState.shared.voice = true }
+            if url.contains("end-voice-conversation") { MockState.shared.voice = false }
+        }
+    }
     @objc func newChat() { MainActor.assumeIsolated { MockChatGPT.log("NEW_CHAT") } }
 }
 
 struct MockChatGPTView: View {
-    @State private var voice = false
-    @State private var dictated = false
+    @ObservedObject var state: MockState
+    var voice: Bool { state.voice }
+    var dictated: Bool { state.dictated }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -54,12 +72,12 @@ struct MockChatGPTView: View {
                 if voice {
                     Button { MockChatGPT.log("MUTE") } label: { Image(systemName: "mic.slash") }
                         .accessibilityLabel("Mute microphone")
-                    Button { voice = false; MockChatGPT.log("END_VOICE") } label: { Image(systemName: "xmark") }
+                    Button { state.voice = false; MockChatGPT.log("END_VOICE") } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("End voice mode")
                 } else {
-                    Button { dictated = true; MockChatGPT.log("DICTATE") } label: { Image(systemName: "mic") }
+                    Button { state.dictated = true; MockChatGPT.log("DICTATE") } label: { Image(systemName: "mic") }
                         .accessibilityLabel("Dictate")
-                    Button { voice = true; MockChatGPT.log("START_VOICE") } label: { Image(systemName: "waveform") }
+                    Button { state.voice = true; MockChatGPT.log("START_VOICE") } label: { Image(systemName: "waveform") }
                         .accessibilityLabel("Start voice mode")
                 }
             }

@@ -57,8 +57,11 @@ codesign --force --sign - "$MOCK"
 rm -f "${TMPDIR:-/tmp}/mockchatgpt.log"
 open -n "$MOCK" --args --mock-chatgpt
 sleep 4
-open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest.json"
-cat "$CI_DIR/ax-selftest.json" || echo "ax-selftest tidak menghasilkan file"
+open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest.json" --no-deeplink
+python3 -c "import json;d=json.load(open('$CI_DIR/ax-selftest.json'));print({k:v for k,v in d.items() if k!='scan'})" || echo "ax-selftest tidak menghasilkan file"
+echo "-- dengan deep link (metode A, aplikasi tiruan menangani chatgpt://)"
+open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest-deeplink.json"
+python3 -c "import json;d=json.load(open('$CI_DIR/ax-selftest-deeplink.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
 cat "${TMPDIR:-/tmp}/mockchatgpt.log" > "$CI_DIR/mockchatgpt.log" 2>/dev/null || true
 pkill -f "MockChatGPT.app" || true
 
@@ -71,16 +74,17 @@ else
   echo "ChatGPT tidak terpasang di CI"
 fi
 
+if [ "${FULL_TESTS:-false}" != "true" ]; then echo "== 5. (dilewati: uji wake word penuh hanya saat full_tests)"; echo "== selesai"; exit 0; fi
 echo "== 5. Uji wake word dengan audio sintetis"
 scripts/generate-test-audio.sh build/test-audio > "$CI_DIR/test-audio.txt" 2>&1
 cp build/test-audio/manifest.txt "$CI_DIR/test-audio-manifest.txt" 2>/dev/null || true
-LARAS_TEST_LOCALES="en-US,id-ID" open -W -n "$APP" --env LARAS_TEST_LOCALES=en-US,id-ID --args --selftest-wake "$PWD/build/test-audio" "$PWD/$CI_DIR/wake-selftest.json"
+open -W -n "$APP" --env LARAS_TEST_CONFIGS=en-US:lm,en-US:nolm,en-ID:lm,id-ID:lm --args --selftest-wake "$PWD/build/test-audio" "$PWD/$CI_DIR/wake-selftest.json"
 python3 - "$CI_DIR/wake-selftest.json" <<'PY' || true
 import json,sys
 d=json.load(open(sys.argv[1]))
 print("izin pengenalan ucapan:", d.get("speechPermission"), d.get("authRequest"))
 print("bahasa lokal:", ", ".join(d.get("onDeviceLocales",[])))
 for l in d.get("locales",[]):
-    print(l["locale"], "lokal" if l.get("onDevice") else "tidak lokal", l.get("summary"), "dilewati" if l.get("skipped") else "")
+    print(l.get("config"), "lokal" if l.get("onDevice") else "tidak lokal", "LM" if l.get("languageModel") else "", l.get("summary"), "dilewati" if l.get("skipped") else "")
 PY
 echo "== selesai"

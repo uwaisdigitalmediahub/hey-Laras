@@ -11,6 +11,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var recognitionLocale: String = "id-ID"
     /// Bila bahasa pilihan tidak tersedia lokal, pakai bahasa lokal lain (tetap tanpa server).
     public var autoLocaleFallback: Bool = true
+    /// Model bahasa khusus agar "Laras" lebih mudah dikenali (dibuat lokal, macOS 14+).
+    public var customLanguageModel: Bool = true
     public var cooldownSeconds: Double = 4
     public var commandGraceMs: Double = 800
     public var calibratedNoiseFloorDB: Double = 0 // 0 = belum dikalibrasi

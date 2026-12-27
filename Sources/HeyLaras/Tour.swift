@@ -68,32 +68,40 @@ enum SelfTests {
                 result["authRequest"] = granted.map { "\($0)" } ?? "timeout"
             }
             result["speechPermission"] = Permissions.speech.rawValue
-            let locales = ProcessInfo.processInfo.environment["LARAS_TEST_LOCALES"]?.split(separator: ",").map(String.init) ?? ["en-US", "en-ID", "id-ID"]
+            // Konfigurasi: "<locale>:lm" (dengan model bahasa khusus) atau "<locale>:nolm".
+            let configs = ProcessInfo.processInfo.environment["LARAS_TEST_CONFIGS"]?.split(separator: ",").map(String.init)
+                ?? ["en-US:lm", "en-US:nolm", "en-ID:lm", "id-ID:lm"]
             result["onDeviceLocales"] = WakeWordDetector.onDeviceLocales()
             let files = ((try? FileManager.default.contentsOfDirectory(at: audioDir, includingPropertiesForKeys: nil)) ?? [])
                 .filter { ["aiff", "wav", "m4a", "caf"].contains($0.pathExtension.lowercased()) }
                 .sorted { $0.lastPathComponent < $1.lastPathComponent }
             var perLocale: [[String: Any]] = []
-            for loc in locales {
+            for conf in configs {
+                let parts = conf.split(separator: ":").map(String.init)
+                let loc = parts[0]
+                let useLM = parts.count < 2 || parts[1] == "lm"
                 let st = WakeWordDetector.status(localeID: loc)
-                var entry: [String: Any] = ["locale": loc, "onDevice": st.onDevice, "message": st.message]
+                var entry: [String: Any] = ["locale": loc, "config": conf, "onDevice": st.onDevice, "message": st.message]
                 guard st.onDevice, Permissions.speech == .granted else {
                     entry["skipped"] = true
                     perLocale.append(entry); continue
                 }
+                let lm = useLM ? await WakeLanguageModel.prepare(localeID: loc, customPhrase: "") : nil
+                entry["languageModel"] = lm != nil
                 var rows: [[String: Any]] = []
                 var tp = 0, fn = 0, fp = 0, tn = 0
                 var latencies: [Double] = []
                 for f in files {
                     let expected = f.lastPathComponent.hasPrefix("pos_")
                     let det = WakeWordDetector(config: .init(localeID: loc,
-                        matcher: WakeWordMatcher(enabled: [.heyLaras, .haloLaras, .haiLaras, .laras], sensitivity: 0.5),
+                        matcher: WakeWordMatcher(enabled: [.heyLaras, .haloLaras, .haiLaras], sensitivity: 0.5),
                         cooldownSeconds: 0, commandGraceMs: 700))
                     var wake: WakeMatch?
                     var wakeAt: Date?
                     var transcript = ""
                     det.onWake = { m in if wake == nil { wake = m; wakeAt = Date() } }
                     det.onTranscript = { t, _ in transcript = t }
+                    det.languageModel = lm
                     var row: [String: Any] = ["file": f.lastPathComponent, "expected": expected]
                     do {
                         try det.prepare()
@@ -109,9 +117,9 @@ enum SelfTests {
                             }
                         }
                         if let e = feedErr { row["error"] = e }
-                        try? await Task.sleep(nanoseconds: 2_500_000_000)
-                        // Audio dimulai setelah 1 detik sunyi; latensi dihitung dari akhir ucapan.
-                        if let w = wakeAt { let speechEnd = start.addingTimeInterval(1.0 + duration); latencies.append(max(0, w.timeIntervalSince(speechEnd))) }
+                        try? await Task.sleep(nanoseconds: 1_500_000_000)
+                        // Audio dimulai setelah 0,6 detik sunyi; latensi dihitung dari akhir ucapan.
+                        if let w = wakeAt { let speechEnd = start.addingTimeInterval(0.6 + duration); latencies.append(max(0, w.timeIntervalSince(speechEnd))) }
                     } catch {
                         row["error"] = error.localizedDescription
                     }
@@ -144,17 +152,20 @@ enum SelfTests {
     }
 
     /// Menguji otomatisasi tombol Voice terhadap aplikasi tiruan (MockChatGPT) dengan kode yang sama.
-    static func runAX(bundleID: String, output: URL) {
+    static func runAX(bundleID: String, output: URL, deepLink: Bool) {
         Task { @MainActor in
             var res: [String: Any] = ["trusted": AXPermission.isTrusted, "bundleID": bundleID]
             var cfg = ChatGPTConfig()
             cfg.bundleID = bundleID
             cfg.start = .newChat
             cfg.fallbackToWeb = false
+            cfg.useDeepLink = deepLink
+            res["deepLink"] = deepLink
             let c = ChatGPTController(config: cfg)
             let t0 = Date()
             let first = await c.startVoice()
             res["firstStart"] = "\(first)"
+            res["method"] = c.lastMethod
             res["firstStartSeconds"] = Date().timeIntervalSince(t0)
             res["activeAfterStart"] = c.isVoiceActive().map { "\($0)" } ?? "unknown"
             let second = await c.startVoice()

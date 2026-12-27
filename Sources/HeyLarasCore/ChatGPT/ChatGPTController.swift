@@ -37,6 +37,12 @@ public struct ChatGPTConfig: Codable, Equatable, Sendable {
     public var newChatMenu = AXLabelMatcher(include: ["new chat", "obrolan baru", "chat baru", "percakapan baru"], exclude: ["window", "jendela", "temporary", "sementara"])
     /// Dipakai bila menu "New Chat" tidak ditemukan.
     public var newChatShortcut: String = "cmd+n"
+    /// Metode A: deep link bawaan aplikasi ChatGPT (chatgpt://new-voice-conversation).
+    /// Rute ini terdaftar di biner ChatGPT 1.2026.183 tetapi belum didokumentasikan OpenAI,
+    /// jadi hasilnya selalu diverifikasi; bila tidak terbukti aktif, Laras memakai tombol Voice (metode B).
+    public var useDeepLink: Bool = true
+    public var deepLinkNewVoice: String = "chatgpt://new-voice-conversation"
+    public var deepLinkEndVoice: String = "chatgpt://end-voice-conversation"
     public var launchTimeout: Double = 15
     public var findTimeout: Double = 8
     public var verifyTimeout: Double = 6
@@ -173,7 +179,26 @@ public final class ChatGPTController {
             return .alreadyActive
         }
 
-        if config.start == .newChat {
+        var newChatDone = false
+        if config.useDeepLink, config.start == .newChat, let link = URL(string: config.deepLinkNewVoice), link.scheme == "chatgpt" {
+            onConnecting?()
+            let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
+            if (try? await NSWorkspace.shared.open([link], withApplicationAt: appURL, configuration: cfg)) != nil {
+                LarasLog.shared.info("chatgpt", "Metode A: membuka \(config.deepLinkNewVoice)")
+                let deadline = Date().addingTimeInterval(config.verifyTimeout)
+                while Date() < deadline {
+                    await sleep(0.5)
+                    if voiceActive(in: ax) {
+                        lastMethod = "ChatGPT Desktop (deep link)"
+                        return .verified(method: lastMethod)
+                    }
+                }
+                LarasLog.shared.warn("chatgpt", "Deep link tidak terbukti menyalakan Voice; memakai tombol Voice (metode B)")
+                newChatDone = true
+            }
+        }
+
+        if config.start == .newChat && !newChatDone {
             if !pressMenu(in: ax, matcher: config.newChatMenu) {
                 _ = KeyShortcut.parse(config.newChatShortcut)?.post(toPid: app.processIdentifier)
             }
@@ -289,6 +314,14 @@ public final class ChatGPTController {
             if let c = AXFinder.candidates(in: w, matcher: config.endButton).first(where: { $0.node.actions.contains(kAXPressAction) }) {
                 return c.node.perform(kAXPressAction) == .success
             }
+        }
+        // Cadangan: deep link akhiri Voice (hanya ChatGPT Desktop).
+        if currentTarget == .desktop, config.useDeepLink, let link = URL(string: config.deepLinkEndVoice), link.scheme == "chatgpt",
+           let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: config.bundleID) {
+            let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false
+            NSWorkspace.shared.open([link], withApplicationAt: appURL, configuration: cfg, completionHandler: nil)
+            LarasLog.shared.info("chatgpt", "Mengakhiri Voice lewat \(config.deepLinkEndVoice)")
+            return true
         }
         return false
     }

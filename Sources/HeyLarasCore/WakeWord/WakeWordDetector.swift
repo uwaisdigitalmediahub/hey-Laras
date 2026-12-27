@@ -61,6 +61,8 @@ public final class WakeWordDetector {
     private var lastLevelReport = Date.distantPast
     private var paused = false
     public private(set) var sessionsStarted = 0
+    /// Model bahasa khusus (opsional) untuk meningkatkan pengenalan "Laras".
+    public var languageModel: SFSpeechLanguageModel.Configuration?
 
     public init(config: Config = Config()) {
         self.config = config
@@ -179,6 +181,7 @@ public final class WakeWordDetector {
         req.requiresOnDeviceRecognition = true
         req.shouldReportPartialResults = true
         req.taskHint = .search
+        if let lm = languageModel { req.customizedLanguageModel = lm }
         var ctx = ["Hey Laras", "Halo Laras", "Hai Laras", "Laras"]
         if !config.matcher.customPhrase.isEmpty { ctx.append(config.matcher.customPhrase) }
         req.contextualStrings = ctx
@@ -314,7 +317,7 @@ public final class WakeWordDetector {
             Thread.sleep(forTimeInterval: Double(b.frameLength) / b.format.sampleRate / realtimeFactor)
         }
         // sunyi di awal agar lantai kebisingan terbentuk
-        for _ in 0..<10 { push(WakeWordDetector.silence(frames: 1600)) }
+        for _ in 0..<6 { push(WakeWordDetector.silence(frames: 1600)) }
         while file.framePosition < file.length {
             guard let inBuf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: chunk) else { break }
             let remaining = AVAudioFrameCount(file.length - file.framePosition)
@@ -329,7 +332,7 @@ public final class WakeWordDetector {
             }
             if out.frameLength > 0 { push(out) }
         }
-        for _ in 0..<20 { push(WakeWordDetector.silence(frames: 1600)) }
+        for _ in 0..<14 { push(WakeWordDetector.silence(frames: 1600)) }
     }
 
     public static func silence(frames: AVAudioFrameCount) -> AVAudioPCMBuffer {

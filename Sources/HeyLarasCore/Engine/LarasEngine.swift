@@ -195,6 +195,9 @@ public final class LarasEngine: ObservableObject {
             fail(error.localizedDescription, steps: ["Buka halaman Wake Word dan pilih bahasa pengenalan yang berlabel 'lokal'."])
             return
         }
+        detector.languageModel = settings.customLanguageModel
+            ? await WakeLanguageModel.prepare(localeID: locale, customPhrase: settings.customWakeWord) : nil
+        languageModelActive = detector.languageModel != nil
         if settings.calibratedNoiseFloorDB < 0 { detector.setNoiseFloor(Float(settings.calibratedNoiseFloorDB)) }
         let det = detector
         capture.onBuffer = { buffer in det.process(buffer) }
@@ -216,6 +219,7 @@ public final class LarasEngine: ObservableObject {
     }
 
     @Published public private(set) var activeLocale: String = ""
+    @Published public private(set) var languageModelActive = false
 
     /// Bahasa pengenalan yang benar-benar dipakai. Bila bahasa pilihan tidak tersedia secara lokal
     /// dan "pilih otomatis" aktif, dipakai bahasa lokal lain (id-ID, en-ID, en-US). Tidak pernah memakai server.
@@ -552,6 +556,7 @@ public final class LarasEngine: ObservableObject {
         detector.config = WakeWordDetector.Config(localeID: activeLocale.isEmpty ? settings.recognitionLocale : activeLocale, matcher: settings.matcher,
                                                   cooldownSeconds: settings.cooldownSeconds, commandGraceMs: settings.commandGraceMs)
         let needsRestart = old.inputDeviceUID != settings.inputDeviceUID || old.voiceProcessing != settings.voiceProcessing
+            || old.customLanguageModel != settings.customLanguageModel || old.customWakeWord != settings.customWakeWord
             || old.recognitionLocale != settings.recognitionLocale || old.autoLocaleFallback != settings.autoLocaleFallback
         if needsRestart && wantListening && (isCapturing || state.isError) {
             scheduleRestart(after: 0.3, reason: "pengaturan mikrofon berubah")
@@ -622,6 +627,7 @@ public final class LarasEngine: ObservableObject {
         let st = WakeWordDetector.status(localeID: settings.recognitionLocale)
         r.append("Pengenal ucapan \(st.localeID): tersedia=\(st.available), lokal=\(st.onDevice); dipakai: \(activeLocale.isEmpty ? "-" : activeLocale)")
         r.append("Bahasa lokal tersedia: \(WakeWordDetector.onDeviceLocales().joined(separator: ", "))")
+        r.append("Model bahasa khusus wake word: \(languageModelActive ? "aktif" : "tidak aktif")")
         r.append("Dikte macOS: \(WakeWordDetector.dictationEnabled.map { $0 ? "aktif" : "mati" } ?? "tidak terbaca")")
         r.append("Mikrofon aktif: \(isCapturing ? micName : "tidak")")
         r.append("Perangkat input: " + inputDevices.map { "\($0.name) [\($0.transport)]" }.joined(separator: "; "))

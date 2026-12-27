@@ -10,6 +10,10 @@ on:
         description: "Tag rilis, mis. v1.0.0 (kosong = build & uji saja)"
         required: false
         default: ""
+      full_tests:
+        description: "Jalankan uji wake word penuh dengan audio sintetis (lama)"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   macos:
     runs-on: macos-15
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -63,7 +67,9 @@ jobs:
 
       - name: Runtime tests
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 30
+        env:
+          FULL_TESTS: ${{ github.event.inputs.full_tests }}
         run: scripts/ci-run-tests.sh 2>&1 | tee ci/runtime-tests.txt
 
       - name: Package DMG
