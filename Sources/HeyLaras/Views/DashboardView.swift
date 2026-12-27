@@ -24,7 +24,7 @@ struct DashboardView: View {
                         }
                     }
                     Spacer()
-                    VoiceVisualizer(level: engine.micLevel, threshold: engine.vadThreshold, active: engine.isCapturing || engine.state == .conversationActive)
+                    VoiceVisualizer(meter: engine.meter, active: engine.isCapturing)
                         .frame(width: 190).clipped()
                 }
                 if let err = engine.lastError, engine.state.isError {

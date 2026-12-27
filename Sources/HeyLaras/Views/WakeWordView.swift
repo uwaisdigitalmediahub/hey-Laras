@@ -96,7 +96,7 @@ struct WakeWordView: View {
             Card("Uji wake word", symbol: "testtube.2") {
                 Toggle("Mode uji (deteksi tidak membuka ChatGPT)", isOn: $engine.testMode)
                 HStack(spacing: 18) {
-                    VoiceVisualizer(level: engine.micLevel, threshold: engine.vadThreshold, active: engine.isCapturing, bars: 20).frame(width: 160)
+                    VoiceVisualizer(meter: engine.meter, active: engine.isCapturing, bars: 20).frame(width: 160)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Terdengar: \(engine.testTranscript.isEmpty ? "–" : engine.testTranscript)").font(.callout)
                         Text("Sesi suara: \(engine.testSessions) · Terdeteksi: \(engine.testHits.count)").font(.caption).foregroundStyle(.secondary)

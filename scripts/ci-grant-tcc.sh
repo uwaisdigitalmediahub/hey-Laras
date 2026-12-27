@@ -24,3 +24,8 @@ grant "$SYSDB" kTCCServiceAccessibility "sudo"
 grant "$USERDB" kTCCServiceAccessibility ""
 sudo sqlite3 "$SYSDB" "select service, client, auth_value from access where client='$BID';" || true
 sqlite3 "$USERDB" "select service, client, auth_value from access where client='$BID';" || true
+
+# Pengenal ucapan Apple menolak bekerja (kLSRErrorDomain 201) bila Siri dan Dikte mati.
+defaults write com.apple.assistant.support "Dictation Enabled" -bool true || true
+defaults write com.apple.HIToolbox AppleDictationAutoEnable -int 1 || true
+defaults read com.apple.assistant.support "Dictation Enabled" || true

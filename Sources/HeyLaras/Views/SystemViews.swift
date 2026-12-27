@@ -18,6 +18,19 @@ struct PermissionsView: View {
                 Divider()
                 PermissionRow(title: "Aksesibilitas", detail: "Membuka ChatGPT dan menekan tombol Voice tanpa mouse.", state: Permissions.accessibility,
                               request: { AXPermission.requestPrompt(); refresh += 1 }, open: { Permissions.openSettings(.accessibility) })
+                Divider()
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Dikte macOS").font(.callout.weight(.medium))
+                        Text("Pengenal ucapan Apple (juga yang lokal) hanya bekerja bila Dikte atau Siri menyala.").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    let d = WakeWordDetector.dictationEnabled
+                    PermissionBadge(state: d == true ? .granted : (d == false ? .denied : .unknown))
+                    Button("Buka Pengaturan") {
+                        if let u = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") { NSWorkspace.shared.open(u) }
+                    }
+                }
             }
             .id(refresh)
             Card("Tips", symbol: "lightbulb") {

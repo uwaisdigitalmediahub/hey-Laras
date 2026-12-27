@@ -169,30 +169,42 @@ struct PermissionBadge: View {
     }
 }
 
-/// Visualizer suara: batang yang bergerak mengikuti level mikrofon.
+/// Visualizer suara: batang dari riwayat level mikrofon (diperbarui ~10x/detik, hanya saat terlihat).
 struct VoiceVisualizer: View {
-    let level: Float
-    let threshold: Float
+    @ObservedObject var meter: LevelMeter
     let active: Bool
     var bars = 22
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !active)) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate
-            let norm = CGFloat(max(0, min(1, (level + 70) / 60)))
-            HStack(alignment: .center, spacing: 4) {
-                ForEach(0..<bars, id: \.self) { i in
-                    let phase = sin(t * 3 + Double(i) * 0.55) * 0.5 + 0.5
-                    let shape = 0.35 + 0.65 * sin(Double(i) / Double(bars - 1) * .pi)
-                    let h = 6 + (active ? (norm * 52 * CGFloat(shape) * CGFloat(0.55 + 0.45 * phase)) : 2)
-                    Capsule()
-                        .fill(LinearGradient(colors: [Color.accentColor, Color.purple.opacity(0.85)], startPoint: .bottom, endPoint: .top))
-                        .frame(width: 5, height: h)
-                }
+        let hist = Array(meter.history.suffix(bars))
+        HStack(alignment: .center, spacing: 4) {
+            ForEach(0..<bars, id: \.self) { i in
+                let lv = i < hist.count ? hist[i] : -120
+                let norm = CGFloat(max(0, min(1, (lv + 70) / 55)))
+                let shape = 0.45 + 0.55 * sin(Double(i) / Double(max(bars - 1, 1)) * .pi)
+                let h = active ? 6 + norm * 52 * CGFloat(shape) : 4
+                Capsule()
+                    .fill(LinearGradient(colors: [Color.accentColor, Color.purple.opacity(0.85)], startPoint: .bottom, endPoint: .top))
+                    .frame(width: 5, height: h)
             }
-            .frame(height: 64)
-            .animation(.easeOut(duration: 0.12), value: level)
         }
+        .frame(height: 64)
+        .animation(.easeOut(duration: 0.1), value: meter.level)
+        .onAppear { meter.visibleViews += 1 }
+        .onDisappear { meter.visibleViews = max(0, meter.visibleViews - 1) }
+    }
+}
+
+struct MeterReadout: View {
+    @ObservedObject var meter: LevelMeter
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            LevelBar(level: meter.level, threshold: meter.threshold)
+            Text(String(format: "Level %.0f dBFS · ambang suara %.0f dBFS", meter.level, meter.threshold))
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+        }
+        .onAppear { meter.visibleViews += 1 }
+        .onDisappear { meter.visibleViews = max(0, meter.visibleViews - 1) }
     }
 }
 

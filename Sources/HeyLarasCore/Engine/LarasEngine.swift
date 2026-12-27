@@ -3,6 +3,25 @@ import AppKit
 import AVFoundation
 import Combine
 
+/// Level mikrofon untuk tampilan.
+public final class LevelMeter: ObservableObject, @unchecked Sendable {
+    @Published public var level: Float = -120 {
+        didSet {
+            lastLevel = level
+            history.append(level)
+            if history.count > 32 { history.removeFirst(history.count - 32) }
+        }
+    }
+    public private(set) var history: [Float] = Array(repeating: -120, count: 32)
+    @Published public var threshold: Float = -50
+    /// Diisi jumlah tampilan yang sedang terlihat.
+    public var visibleViews = 0
+    public var forceUpdates = false
+    public var lastLevel: Float = -120
+    public var isVisible: Bool { visibleViews > 0 || forceUpdates }
+    public init() {}
+}
+
 public struct ActivityItem: Identifiable, Sendable {
     public let id = UUID()
     public let date: Date
@@ -15,8 +34,9 @@ public struct ActivityItem: Identifiable, Sendable {
 public final class LarasEngine: ObservableObject {
     // MARK: Status yang tampil di UI
     @Published public private(set) var state: LarasState = .paused
-    @Published public private(set) var micLevel: Float = -120
-    @Published public private(set) var vadThreshold: Float = -50
+    /// Level mikrofon untuk visualizer. Objek terpisah agar hanya visualizer yang digambar ulang,
+    /// dan hanya diperbarui saat ada jendela yang menampilkannya (hemat CPU).
+    public let meter = LevelMeter()
     @Published public private(set) var micName: String = ""
     @Published public private(set) var isCapturing = false
     @Published public private(set) var isLocked = false
@@ -108,14 +128,26 @@ public final class LarasEngine: ObservableObject {
             MainActor.assumeIsolated { self?.devicesChanged() }
         }
 
-        detector.onLevel = { [weak self] level, th in self?.micLevel = level; self?.vadThreshold = th }
+        detector.onLevel = { [weak self] level, th in
+            guard let m = self?.meter, m.isVisible else { return }
+            m.level = level; m.threshold = th
+        }
         detector.onSessionChange = { [weak self] active in self?.sessionChanged(active) }
         detector.onTranscript = { [weak self] text, _ in
             guard let self, self.testMode else { return }
             self.testTranscript = text
         }
         detector.onWake = { [weak self] m in self?.wakeDetected(m) }
-        detector.onError = { [weak self] msg in self?.addActivity(msg, symbol: "exclamationmark.triangle") }
+        detector.onError = { [weak self] msg in
+            guard let self else { return }
+            if msg == WakeWordDetector.dictationDisabledMessage {
+                self.fail(msg, steps: ["Buka Pengaturan Sistem > Keyboard > Dikte, lalu nyalakan Dikte (bahasa Indonesia atau Inggris).",
+                                       "Pengenalan tetap berjalan lokal di Mac; Hey Laras meminta pengenalan on-device.",
+                                       "Kembali ke Hey Laras dan tekan Start Listening."])
+            } else {
+                self.addActivity(msg, symbol: "exclamationmark.triangle")
+            }
+        }
         capture.onConfigurationChange = { [weak self] in self?.scheduleRestart(after: 1.0, reason: "perangkat audio berubah") }
 
         registerHotKeys()
@@ -174,6 +206,7 @@ public final class LarasEngine: ObservableObject {
         }
         detector.resume()
         micName = capture.activeDeviceName
+        inputSignature = LarasEngine.signature()
         isCapturing = true
         watchdogFailures = 0
         nextWatchdogAttempt = .distantPast
@@ -204,7 +237,7 @@ public final class LarasEngine: ObservableObject {
         detector.pause()
         capture.stop()
         isCapturing = false
-        micLevel = -120
+        meter.level = -120
     }
 
     public func stopListening() {
@@ -408,12 +441,13 @@ public final class LarasEngine: ObservableObject {
         if !isCapturing { await startListening() }
         guard isCapturing else { return "Mikrofon belum aktif." }
         isCalibrating = true
-        defer { isCalibrating = false }
+        meter.forceUpdates = true
+        defer { isCalibrating = false; meter.forceUpdates = false }
         var samples: [Float] = []
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
             try? await Task.sleep(nanoseconds: 100_000_000)
-            samples.append(micLevel)
+            samples.append(meter.lastLevel)
         }
         let valid = samples.filter { $0 > -119 }.sorted()
         guard !valid.isEmpty else { return "Tidak ada audio dari mikrofon. Cek perangkat yang dipilih." }
@@ -455,8 +489,19 @@ public final class LarasEngine: ObservableObject {
         if wantListening { scheduleRestart(after: 2.5, reason: "Mac bangun dari tidur") }
     }
 
+    private var inputSignature = ""
+
+    static func signature() -> String {
+        let ins = AudioDevices.inputs().filter { !$0.name.hasPrefix("CADefaultDeviceAggregate") && $0.transport != "Agregat" }.map { $0.uid }.sorted()
+        return ins.joined(separator: ",") + "|" + "\(AudioDevices.defaultInputID())"
+    }
+
     private func devicesChanged() {
         refreshDevices()
+        let sig = LarasEngine.signature()
+        // Abaikan perangkat agregat sementara yang dibuat macOS saat mikrofon dibuka.
+        guard sig != inputSignature else { return }
+        inputSignature = sig
         if wantListening && isCapturing && state.allowsWakeWord {
             scheduleRestart(after: 1.0, reason: "daftar mikrofon berubah")
         }
@@ -577,6 +622,7 @@ public final class LarasEngine: ObservableObject {
         let st = WakeWordDetector.status(localeID: settings.recognitionLocale)
         r.append("Pengenal ucapan \(st.localeID): tersedia=\(st.available), lokal=\(st.onDevice); dipakai: \(activeLocale.isEmpty ? "-" : activeLocale)")
         r.append("Bahasa lokal tersedia: \(WakeWordDetector.onDeviceLocales().joined(separator: ", "))")
+        r.append("Dikte macOS: \(WakeWordDetector.dictationEnabled.map { $0 ? "aktif" : "mati" } ?? "tidak terbaca")")
         r.append("Mikrofon aktif: \(isCapturing ? micName : "tidak")")
         r.append("Perangkat input: " + inputDevices.map { "\($0.name) [\($0.transport)]" }.joined(separator: "; "))
         r.append("ChatGPT Desktop: \(chatgptInfo.installed ? "terpasang \(chatgptInfo.version) di \(chatgptInfo.path)" : "tidak ditemukan") berjalan=\(chatgptInfo.running)")

@@ -71,6 +71,17 @@ public final class WakeWordDetector {
         self.opQueue = op
     }
 
+    public static let dictationDisabledMessage = "Dikte macOS sedang mati, jadi pengenal ucapan tidak bisa dipakai untuk wake word."
+
+    /// Status Dikte macOS (pengenal ucapan Apple menolak bekerja bila Siri dan Dikte mati).
+    /// nil = tidak bisa dibaca.
+    public static var dictationEnabled: Bool? {
+        let v = CFPreferencesCopyAppValue("Dictation Enabled" as CFString, "com.apple.assistant.support" as CFString)
+        if let b = v as? Bool { return b }
+        if let n = v as? NSNumber { return n.boolValue }
+        return nil
+    }
+
     public static func status(localeID: String) -> RecognizerStatus {
         guard let r = SFSpeechRecognizer(locale: Locale(identifier: localeID)) else {
             return RecognizerStatus(localeID: localeID, available: false, onDevice: false, message: "Bahasa \(localeID) tidak didukung pengenal ucapan Apple.")
@@ -196,7 +207,9 @@ public final class WakeWordDetector {
                 // 1110 = tidak ada ucapan, 216/301 = dibatalkan: normal.
                 if ![1110, 216, 301, 203].contains(ns.code) {
                     LarasLog.shared.warn("wake", "Pengenal ucapan: \(ns.domain) \(ns.code) \(ns.localizedDescription)")
-                    if ns.code == 1101 || ns.code == 1700 {
+                    if ns.code == 201 {
+                        DispatchQueue.main.async { self.onError?(WakeWordDetector.dictationDisabledMessage) }
+                    } else if ns.code == 1101 || ns.code == 1700 {
                         DispatchQueue.main.async { self.onError?("Pengenal ucapan lokal bermasalah: \(ns.localizedDescription)") }
                     }
                 }

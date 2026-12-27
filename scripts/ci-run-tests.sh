@@ -18,7 +18,19 @@ else
   echo "Aplikasi tidak berjalan (crash?)" | tee "$CI_DIR/idle-usage.txt"
 fi
 
-echo "== 2. Jalankan normal (mendengarkan) 25 detik"
+echo "== 2a. Mendengarkan, jendela tertutup (standby sungguhan) 40 detik"
+defaults write id.uwais.heylaras heylaras.settings.v1 -data "$(printf '{"onboardingDone":true}' | xxd -p | tr -d '\n')"
+open -n "$APP" --args --report-after 35 "$PWD/$CI_DIR/standby-report.txt"
+sleep 15
+PID=$(pgrep -n HeyLaras || true)
+if [ -n "$PID" ]; then
+  top -l 6 -s 4 -pid "$PID" -stats pid,cpu,mem | grep -E "^ *$PID" | tee "$CI_DIR/standby-usage.txt"
+  ps -o pid,%cpu,rss,etime,time -p "$PID" | tee -a "$CI_DIR/standby-usage.txt"
+  sleep 4; kill "$PID"; sleep 2
+fi
+defaults delete id.uwais.heylaras heylaras.settings.v1 2>/dev/null || true
+
+echo "== 2. Jalankan normal (mendengarkan, dashboard terbuka) 25 detik"
 open -n "$APP" --args --report-after 22 "$PWD/$CI_DIR/listening-report.txt"
 sleep 25
 PID=$(pgrep -n HeyLaras || true)

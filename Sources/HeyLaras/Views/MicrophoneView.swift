@@ -28,12 +28,8 @@ struct MicrophoneView: View {
 
             Card("Uji & kalibrasi", symbol: "waveform.badge.magnifyingglass") {
                 HStack(alignment: .center, spacing: 20) {
-                    VoiceVisualizer(level: engine.micLevel, threshold: engine.vadThreshold, active: engine.isCapturing, bars: 24).frame(width: 200)
-                    VStack(alignment: .leading, spacing: 6) {
-                        LevelBar(level: engine.micLevel, threshold: engine.vadThreshold)
-                        Text(String(format: "Level %.0f dBFS · ambang suara %.0f dBFS", engine.micLevel, engine.vadThreshold))
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                    }
+                    VoiceVisualizer(meter: engine.meter, active: engine.isCapturing, bars: 24).frame(width: 200)
+                    MeterReadout(meter: engine.meter)
                 }
                 HStack {
                     if !engine.isCapturing {
