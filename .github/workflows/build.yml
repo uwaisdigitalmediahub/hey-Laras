@@ -85,6 +85,19 @@ jobs:
             dist/
             ci/
 
+      - name: Release
+        if: github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.release_tag }}"
+          V="$(cat VERSION)"
+          [ "v$V" = "$TAG" ] || { echo "VERSION ($V) tidak sama dengan tag $TAG"; exit 1; }
+          NOTES="docs/release-notes/$TAG.md"
+          [ -f "$NOTES" ] || NOTES=CHANGELOG.md
+          gh release create "$TAG" --target "${{ github.sha }}" --title "Hey Laras $TAG" --notes-file "$NOTES" \
+            "dist/HeyLaras-v$V.dmg" "dist/HeyLaras-v$V-app.zip" dist/SHA256SUMS.txt
+
       - name: Publish CI logs to branch ci-logs
         if: always()
         continue-on-error: true
@@ -103,15 +116,3 @@ jobs:
           ls -1 runs | sort -n | head -n -8 | while read r; do rm -rf "runs/$r"; done
           git add -A runs && git commit -m "CI logs run ${{ github.run_number }}" >/dev/null && git push -f origin ci-logs
 
-      - name: Release
-        if: github.event.inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="${{ github.event.inputs.release_tag }}"
-          V="$(cat VERSION)"
-          [ "v$V" = "$TAG" ] || { echo "VERSION ($V) tidak sama dengan tag $TAG"; exit 1; }
-          NOTES="docs/release-notes/$TAG.md"
-          [ -f "$NOTES" ] || NOTES=CHANGELOG.md
-          gh release create "$TAG" --target "${{ github.sha }}" --title "Hey Laras $TAG" --notes-file "$NOTES" \
-            "dist/HeyLaras-v$V.dmg" "dist/HeyLaras-v$V-app.zip" dist/SHA256SUMS.txt
