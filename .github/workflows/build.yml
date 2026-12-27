@@ -1,0 +1,111 @@
+name: Build & Test Hey Laras
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag rilis, mis. v1.0.0 (kosong = build & uji saja)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}-${{ github.event.inputs.release_tag }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app 2>/dev/null || true
+          xcodebuild -version
+          swift --version
+          sw_vers
+          mkdir -p ci
+          { xcodebuild -version; swift --version; sw_vers; sysctl -n machdep.cpu.brand_string; } > ci/toolchain.txt 2>&1
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee ci/unit-tests.txt
+
+      - name: Build app (arm64)
+        run: |
+          set -o pipefail
+          BUILD_NUMBER=${{ github.run_number }} scripts/build-app.sh 2>&1 | tee ci/build.txt
+
+      - name: Xcode project (XcodeGen) check
+        continue-on-error: true
+        run: |
+          brew install xcodegen >/dev/null 2>&1 || true
+          xcodegen generate --spec project.yml 2>&1 | tee ci/xcodegen.txt
+          xcodebuild -project HeyLaras.xcodeproj -scheme HeyLaras -configuration Debug -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -30 | tee -a ci/xcodegen.txt
+          mkdir -p ci/xcodeproj && cp -R HeyLaras.xcodeproj ci/xcodeproj/ || true
+
+      - name: Grant test permissions (CI VM only)
+        continue-on-error: true
+        run: scripts/ci-grant-tcc.sh "build/Hey Laras.app" 2>&1 | tee ci/tcc.txt
+
+      - name: Runtime tests
+        continue-on-error: true
+        timeout-minutes: 20
+        run: scripts/ci-run-tests.sh 2>&1 | tee ci/runtime-tests.txt
+
+      - name: Inspect ChatGPT for macOS (public download)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: scripts/inspect-chatgpt.sh ci 2>&1 | tail -80
+
+      - name: Package DMG
+        run: |
+          cp "docs/Cara pasang.txt" build/ 2>/dev/null || true
+          scripts/make-dmg.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeyLaras-${{ github.run_number }}
+          path: |
+            dist/
+            ci/
+
+      - name: Publish CI logs to branch ci-logs
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "hey-laras-ci"
+          git config user.email "ci@users.noreply.github.com"
+          RUN_DIR="runs/${{ github.run_number }}"
+          rm -rf /tmp/cilogs && mkdir -p /tmp/cilogs
+          cp -R ci /tmp/cilogs/ci
+          git fetch origin ci-logs 2>/dev/null && git checkout -B ci-logs origin/ci-logs || git checkout --orphan ci-logs
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name runs -exec rm -rf {} +
+          mkdir -p "$RUN_DIR" && cp -R /tmp/cilogs/ci/. "$RUN_DIR/"
+          echo "${{ github.sha }} ${{ github.event.inputs.release_tag }}" > "$RUN_DIR/commit.txt"
+          # Simpan hanya 8 run terakhir.
+          ls -1 runs | sort -n | head -n -8 | while read r; do rm -rf "runs/$r"; done
+          git add -A runs && git commit -m "CI logs run ${{ github.run_number }}" >/dev/null && git push -f origin ci-logs
+
+      - name: Release
+        if: github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.release_tag }}"
+          V="$(cat VERSION)"
+          [ "v$V" = "$TAG" ] || { echo "VERSION ($V) tidak sama dengan tag $TAG"; exit 1; }
+          NOTES="docs/release-notes/$TAG.md"
+          [ -f "$NOTES" ] || NOTES=CHANGELOG.md
+          gh release create "$TAG" --target "${{ github.sha }}" --title "Hey Laras $TAG" --notes-file "$NOTES" \
+            "dist/HeyLaras-v$V.dmg" "dist/HeyLaras-v$V-app.zip" dist/SHA256SUMS.txt

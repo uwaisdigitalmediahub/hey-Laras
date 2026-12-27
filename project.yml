@@ -1,0 +1,57 @@
+# Proyek Xcode dibuat dari berkas ini dengan XcodeGen:
+#   brew install xcodegen && xcodegen generate
+# Atau buka Package.swift langsung di Xcode (File > Open).
+name: HeyLaras
+options:
+  bundleIdPrefix: id.uwais
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ARCHS: arm64
+packages: {}
+targets:
+  HeyLarasCore:
+    type: framework
+    platform: macOS
+    sources: [Sources/HeyLarasCore]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: id.uwais.heylaras.core
+        GENERATE_INFOPLIST_FILE: YES
+        OTHER_LDFLAGS: "-lsqlite3"
+  HeyLaras:
+    type: application
+    platform: macOS
+    sources: [Sources/HeyLaras]
+    dependencies:
+      - target: HeyLarasCore
+    settings:
+      base:
+        PRODUCT_NAME: "Hey Laras"
+        PRODUCT_BUNDLE_IDENTIFIER: id.uwais.heylaras
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Hey Laras mendengarkan wake word secara lokal di Mac ini."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Hey Laras memakai pengenalan ucapan Apple dalam mode lokal."
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "Hey Laras mengendalikan aplikasi lain hanya saat Anda memberi perintah."
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: "Hey Laras membuat pengingat saat Anda memintanya."
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_IDENTITY: "-"
+  HeyLarasCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/HeyLarasCoreTests]
+    dependencies:
+      - target: HeyLarasCore
+schemes:
+  HeyLaras:
+    build:
+      targets:
+        HeyLaras: all
+        HeyLarasCoreTests: [test]
+    test:
+      targets: [HeyLarasCoreTests]

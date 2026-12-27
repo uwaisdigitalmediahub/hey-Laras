@@ -1,0 +1,13 @@
+.build/
+build/
+dist/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+.swiftpm/
+.DS_Store
+*.dmg
+*.p12
+*.mobileprovision
+.env
+secrets/

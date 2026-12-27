@@ -1,0 +1,33 @@
+CARA PASANG HEY LARAS
+=====================
+
+1. Seret "Hey Laras" ke folder Applications.
+
+2. Buka pertama kali
+   Hey Laras belum ditandatangani sertifikat Apple Developer, jadi macOS
+   akan menolak membukanya dengan klik dua kali.
+   - macOS 15 (Sequoia) atau lebih baru: klik dua kali Hey Laras, pilih
+     "Selesai", lalu buka Pengaturan Sistem > Privasi & Keamanan, gulir ke
+     bawah dan klik "Tetap Buka" (Open Anyway) untuk Hey Laras.
+   - macOS 14 (Sonoma): klik kanan Hey Laras > Buka > Buka.
+   Jangan mematikan Gatekeeper atau SIP.
+
+3. Berikan izin saat diminta (bisa juga dari halaman "Izin macOS"):
+   - Mikrofon: untuk mendengar "Hey Laras".
+   - Pengenalan Ucapan: wake word dikenali secara lokal di Mac.
+   - Aksesibilitas: untuk menekan tombol Voice di ChatGPT.
+     Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas > nyalakan Hey Laras.
+
+4. Pasang ChatGPT untuk macOS dari OpenAI dan login dengan akun ChatGPT Anda.
+
+5. Di Hey Laras: buka halaman Wake Word > Uji wake word, ucapkan "Hey Laras"
+   beberapa kali. Lalu tekan "Test ChatGPT Voice" di Dashboard.
+
+6. Opsional untuk Mac mini: halaman "Always On & Pintasan" > nyalakan
+   "Buka Hey Laras saat login" dan "Always On".
+
+Setelah memasang versi baru: bila tombol Voice tidak bisa ditekan, buka
+Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas, hapus Hey Laras (−),
+lalu tambahkan lagi (+) dari folder Applications.
+
+Panduan lengkap: INSTALLATION.md dan TROUBLESHOOTING.md di repository.

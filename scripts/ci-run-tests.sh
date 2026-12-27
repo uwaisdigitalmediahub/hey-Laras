@@ -1,0 +1,65 @@
+#!/bin/bash
+# Uji di GitHub Actions (macOS). Hasil ditulis ke folder ci/.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+APP="build/Hey Laras.app"
+BIN="$APP/Contents/MacOS/HeyLaras"
+CI_DIR="ci"; mkdir -p "$CI_DIR"
+
+echo "== 1. Jalankan normal (mode aman) 25 detik, ukur CPU & RAM"
+open -n "$APP" --args --safe-mode
+sleep 25
+PID=$(pgrep -n HeyLaras || true)
+if [ -n "$PID" ]; then
+  ps -o pid,%cpu,rss,etime,command -p "$PID" | tee "$CI_DIR/idle-usage.txt"
+  top -l 3 -s 2 -pid "$PID" -stats pid,cpu,mem | tail -2 >> "$CI_DIR/idle-usage.txt"
+  kill "$PID"; sleep 2
+else
+  echo "Aplikasi tidak berjalan (crash?)" | tee "$CI_DIR/idle-usage.txt"
+fi
+
+echo "== 2. Jalankan normal (mendengarkan) 25 detik"
+open -n "$APP"
+sleep 25
+PID=$(pgrep -n HeyLaras || true)
+if [ -n "$PID" ]; then
+  ps -o pid,%cpu,rss,etime,command -p "$PID" | tee "$CI_DIR/listening-usage.txt"
+  top -l 3 -s 2 -pid "$PID" -stats pid,cpu,mem | tail -2 >> "$CI_DIR/listening-usage.txt"
+  kill "$PID"; sleep 2
+else
+  echo "Aplikasi tidak berjalan (crash?)" | tee "$CI_DIR/listening-usage.txt"
+fi
+system_profiler SPAudioDataType > "$CI_DIR/audio-devices.txt" 2>&1 || true
+
+echo "== 3. Tur layar"
+rm -rf "$CI_DIR/screens"
+open -W -n "$APP" --args --tour "$PWD/$CI_DIR/screens"
+cat "$CI_DIR/screens/tour.txt" || echo "Tur gagal"
+
+echo "== 4. Uji otomatisasi tombol Voice terhadap aplikasi tiruan"
+MOCK="build/MockChatGPT.app"
+rm -rf "$MOCK"; cp -R "$APP" "$MOCK"
+/usr/libexec/PlistBuddy -c "Set CFBundleIdentifier id.uwais.heylaras.mockchatgpt" "$MOCK/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set CFBundleName MockChatGPT" "$MOCK/Contents/Info.plist"
+codesign --force --sign - "$MOCK"
+rm -f "${TMPDIR:-/tmp}/mockchatgpt.log"
+open -n "$MOCK" --args --mock-chatgpt
+sleep 4
+open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest.json"
+cat "$CI_DIR/ax-selftest.json" || echo "ax-selftest tidak menghasilkan file"
+cat "${TMPDIR:-/tmp}/mockchatgpt.log" > "$CI_DIR/mockchatgpt.log" 2>/dev/null || true
+pkill -f "MockChatGPT.app" || true
+
+echo "== 5. Uji wake word dengan audio sintetis"
+scripts/generate-test-audio.sh build/test-audio > "$CI_DIR/test-audio.txt" 2>&1
+cp build/test-audio/manifest.txt "$CI_DIR/test-audio-manifest.txt" 2>/dev/null || true
+LARAS_TEST_LOCALES="en-US,id-ID" open -W -n "$APP" --env LARAS_TEST_LOCALES=en-US,id-ID --args --selftest-wake "$PWD/build/test-audio" "$PWD/$CI_DIR/wake-selftest.json"
+python3 - "$CI_DIR/wake-selftest.json" <<'PY' || true
+import json,sys
+d=json.load(open(sys.argv[1]))
+print("izin pengenalan ucapan:", d.get("speechPermission"), d.get("authRequest"))
+print("bahasa lokal:", ", ".join(d.get("onDeviceLocales",[])))
+for l in d.get("locales",[]):
+    print(l["locale"], "lokal" if l.get("onDevice") else "tidak lokal", l.get("summary"), "dilewati" if l.get("skipped") else "")
+PY
+echo "== selesai"
