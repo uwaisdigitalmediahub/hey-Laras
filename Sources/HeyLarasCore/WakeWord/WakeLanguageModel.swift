@@ -5,6 +5,13 @@ import Speech
 /// Dibuat sekali di Mac ini dari daftar frasa wake word; tidak ada data yang dikirim keluar.
 public enum WakeLanguageModel {
     private static var cache: [String: SFSpeechLanguageModel.Configuration] = [:]
+    /// Bahasa yang sudah gagal dibuatkan model selama aplikasi berjalan: tidak dicoba ulang.
+    private static var failed: Set<String> = []
+
+    public static func hasFailed(localeID: String, customPhrase: String) -> Bool {
+        let custom = customPhrase.trimmingCharacters(in: .whitespaces).isEmpty ? "Hey Laras" : customPhrase
+        return failed.contains("\(localeID)|\(custom)|v1")
+    }
 
     static func folder() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -18,6 +25,7 @@ public enum WakeLanguageModel {
         let custom = customPhrase.trimmingCharacters(in: .whitespaces).isEmpty ? "Hey Laras" : customPhrase
         let key = "\(localeID)|\(custom)|v1"
         if let c = cache[key] { return c }
+        if failed.contains(key) { return nil }
         let safe = String(key.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : "_" })
         let dir = folder()
         let asset = dir.appendingPathComponent("\(safe).bin")
@@ -64,6 +72,7 @@ public enum WakeLanguageModel {
                 LarasLog.shared.warn("wake", "Model bahasa khusus gagal (\(localeID), lafal=\(withPron)): \(error.localizedDescription)")
             }
         }
+        failed.insert(key)
         return nil
     }
 }

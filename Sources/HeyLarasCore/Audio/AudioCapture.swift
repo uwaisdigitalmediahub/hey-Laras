@@ -60,7 +60,11 @@ public final class AudioCapture {
             self.onBuffer?(out)
         }
 
-        configObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+        configObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self, weak engine] _ in
+            if let engine, engine.isRunning {
+                // Mesin audio tetap berjalan: tidak perlu menyalakan ulang.
+                return
+            }
             LarasLog.shared.warn("audio", "Konfigurasi audio berubah (perangkat dicabut/diganti)")
             self?.onConfigurationChange?()
         }

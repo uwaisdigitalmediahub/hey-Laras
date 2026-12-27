@@ -152,7 +152,7 @@ public final class LarasEngine: ObservableObject {
                 self.addActivity(msg, symbol: "exclamationmark.triangle")
             }
         }
-        capture.onConfigurationChange = { [weak self] in self?.scheduleRestart(after: 1.0, reason: "perangkat audio berubah") }
+        capture.onConfigurationChange = { [weak self] in self?.audioConfigurationChanged() }
 
         registerHotKeys()
         power.setPreventSleep(settings.alwaysOn)
@@ -201,12 +201,34 @@ public final class LarasEngine: ObservableObject {
         }
         detector.languageModel = settings.customLanguageModel
             ? await WakeLanguageModel.prepare(localeID: locale, customPhrase: settings.customWakeWord) : nil
+        // Model bahasa khusus "Laras" tidak bisa dibuat untuk id-ID di macOS. Di uji audio sintetis,
+        // en-US dengan model khusus paling akurat (38/45, juga untuk suara Indonesia Damayanti 9/9),
+        // jadi bila bahasa pilihan gagal dan pilihan otomatis aktif, wake word memakai en-US + model khusus.
+        if detector.languageModel == nil, settings.customLanguageModel, settings.autoLocaleFallback,
+           locale != "en-US", WakeWordDetector.status(localeID: "en-US").onDevice,
+           let lm = await WakeLanguageModel.prepare(localeID: "en-US", customPhrase: settings.customWakeWord) {
+            detector.config = WakeWordDetector.Config(localeID: "en-US", matcher: settings.matcher,
+                                                      cooldownSeconds: settings.cooldownSeconds, commandGraceMs: settings.commandGraceMs)
+            do {
+                try detector.prepare()
+                detector.languageModel = lm
+                if activeLocale != "en-US" {
+                    LarasLog.shared.info("wake", "Model khusus \(locale) tidak tersedia; wake word memakai en-US dengan model khusus \"Laras\"")
+                }
+                activeLocale = "en-US"
+            } catch {
+                detector.config = WakeWordDetector.Config(localeID: locale, matcher: settings.matcher,
+                                                          cooldownSeconds: settings.cooldownSeconds, commandGraceMs: settings.commandGraceMs)
+                try? detector.prepare()
+            }
+        }
         languageModelActive = detector.languageModel != nil
         if settings.calibratedNoiseFloorDB < 0 { detector.setNoiseFloor(Float(settings.calibratedNoiseFloorDB)) }
         let det = detector
         capture.onBuffer = { buffer in det.process(buffer) }
         do {
-            try capture.start(deviceUID: settings.inputDeviceUID.isEmpty ? nil : settings.inputDeviceUID, voiceProcessing: settings.voiceProcessing)
+            let uid = settings.inputDeviceUID.isEmpty || settings.inputDeviceUID == unstableDeviceUID ? nil : settings.inputDeviceUID
+            try capture.start(deviceUID: uid, voiceProcessing: settings.voiceProcessing)
         } catch {
             fail("Mikrofon tidak bisa dibuka: \(error.localizedDescription)", steps: ["Cek mikrofon di halaman Mikrofon. Kalau memakai webcam USB, cabut lalu colokkan lagi."])
             return
@@ -540,6 +562,28 @@ public final class LarasEngine: ObservableObject {
         }
     }
 
+    private var configChangeTimes: [Date] = []
+    /// Mikrofon yang membuat konfigurasi audio terus berubah; untuk sementara memakai mikrofon default.
+    @Published public private(set) var unstableDeviceUID = ""
+
+    private func audioConfigurationChanged() {
+        let now = Date()
+        configChangeTimes = configChangeTimes.filter { now.timeIntervalSince($0) < 20 } + [now]
+        if configChangeTimes.count >= 4, !settings.inputDeviceUID.isEmpty, unstableDeviceUID != settings.inputDeviceUID {
+            // Memilih mikrofon selain default kadang memicu perubahan konfigurasi tiap kali dibuka
+            // (berulang terus). Pakai mikrofon default sistem agar wake word tetap berjalan.
+            unstableDeviceUID = settings.inputDeviceUID
+            configChangeTimes = []
+            LarasLog.shared.warn("audio", "Mikrofon pilihan terus memicu perubahan audio; memakai mikrofon default sistem")
+            addActivity("Mikrofon pilihan tidak stabil; Laras memakai mikrofon default sistem", symbol: "exclamationmark.triangle")
+            scheduleRestart(after: 1.0, reason: "mikrofon pilihan tidak stabil")
+            return
+        }
+        // Tunggu sedikit lebih lama bila perubahan beruntun, agar tidak menyala ulang tiap detik.
+        let delay = configChangeTimes.count >= 2 ? 3.0 : 1.0
+        scheduleRestart(after: delay, reason: "perangkat audio berubah")
+    }
+
     private func scheduleRestart(after seconds: Double, reason: String) {
         restartWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
@@ -584,6 +628,7 @@ public final class LarasEngine: ObservableObject {
         // Perubahan wake word berlaku langsung.
         detector.config = WakeWordDetector.Config(localeID: activeLocale.isEmpty ? settings.recognitionLocale : activeLocale, matcher: settings.matcher,
                                                   cooldownSeconds: settings.cooldownSeconds, commandGraceMs: settings.commandGraceMs)
+        if old.inputDeviceUID != settings.inputDeviceUID { unstableDeviceUID = ""; configChangeTimes = [] }
         let needsRestart = old.inputDeviceUID != settings.inputDeviceUID || old.voiceProcessing != settings.voiceProcessing
             || old.customLanguageModel != settings.customLanguageModel || old.customWakeWord != settings.customWakeWord
             || old.recognitionLocale != settings.recognitionLocale || old.autoLocaleFallback != settings.autoLocaleFallback

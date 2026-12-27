@@ -59,6 +59,10 @@ public final class WakeWordDetector {
     private var endWork: DispatchWorkItem?
     private var lastFire = Date.distantPast
     private var lastSessionEnd = Date.distantPast
+    private var lastHeardWords = 0
+    private var lastSessionLog = Date.distantPast
+    /// Jumlah sesi yang selesai tanpa wake word (untuk Diagnostik; teksnya tidak disimpan).
+    public private(set) var sessionsWithoutWake = 0
     private var lastLevelReport = Date.distantPast
     private var paused = false
     public private(set) var sessionsStarted = 0
@@ -181,7 +185,7 @@ public final class WakeWordDetector {
     /// Ringkasan keadaan deteksi untuk Diagnostik.
     public var debugSummary: String {
         queue.sync {
-            "sesi pengenalan: \(sessionsStarted), lantai kebisingan \(String(format: "%.0f", vad.noiseFloorDB)) dBFS, ambang \(String(format: "%.0f", vad.thresholdDB)) dBFS, bicara: \(vad.isSpeaking ? "ya" : "tidak"), sesi aktif: \(request != nil ? "ya" : "tidak")" + (lastSessionProblem.isEmpty ? "" : ", masalah: \(lastSessionProblem)")
+            "sesi pengenalan: \(sessionsStarted) (tanpa wake word \(sessionsWithoutWake)), bahasa \(config.localeID), lantai kebisingan \(String(format: "%.0f", vad.noiseFloorDB)) dBFS, ambang \(String(format: "%.0f", vad.thresholdDB)) dBFS, bicara: \(vad.isSpeaking ? "ya" : "tidak"), sesi aktif: \(request != nil ? "ya" : "tidak")" + (lastSessionProblem.isEmpty ? "" : ", masalah: \(lastSessionProblem)")
         }
     }
 
@@ -214,6 +218,7 @@ public final class WakeWordDetector {
             if let result {
                 let text = result.bestTranscription.formattedString
                 let isFinal = result.isFinal
+                self.lastHeardWords = text.split(separator: " ").count
                 DispatchQueue.main.async { self.onTranscript?(text, isFinal) }
                 self.evaluate(text: text, isFinal: isFinal)
                 if isFinal { self.endSession() }
@@ -285,6 +290,15 @@ public final class WakeWordDetector {
 
     private func endSession() {
         guard request != nil || task != nil else { return }
+        if !firedThisSession {
+            sessionsWithoutWake += 1
+            // Hanya jumlah kata yang dicatat, bukan isi ucapan. Paling sering sekali per 15 detik.
+            if Date().timeIntervalSince(lastSessionLog) > 15 {
+                lastSessionLog = Date()
+                LarasLog.shared.info("wake", "Sesi pengenalan #\(sessionsStarted) selesai tanpa wake word (\(lastHeardWords) kata terdengar). Teksnya bisa dilihat di Wake Word > mode uji.")
+            }
+        }
+        lastHeardWords = 0
         request = nil
         task = nil
         sessionStart = nil

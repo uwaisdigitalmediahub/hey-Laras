@@ -6,7 +6,9 @@ Perbaikan: panggilan "Hey Laras" tidak memicu apa pun, padahal tombol Test ChatG
 - VAD kini memperkirakan kebisingan latar dari persentil ke-20 tingkat suara 5 detik terakhir (juga saat status bicara) dan mengakhiri status bicara yang tidak berhenti 8 detik.
 - Bila suara masih berlangsung setelah sesi ditutup, Laras membuka sesi pengenalan baru.
 - Wake word yang ditulis tersambung oleh pengenal ucapan ("Heylaras", "Hailaras") kini dikenali.
-- Diagnostik menampilkan jumlah sesi pengenalan, lantai kebisingan, ambang, dan status bicara.
+- Diagnostik menampilkan jumlah sesi pengenalan, lantai kebisingan, ambang, dan status bicara. Log mencatat sesi yang selesai tanpa wake word (hanya jumlah kata, bukan isinya).
+- Model bahasa khusus "Laras" tidak bisa dibuat untuk id-ID di macOS dan sebelumnya dicoba ulang setiap kali mikrofon dibuka. Kegagalan kini diingat, dan bila pilihan bahasa otomatis aktif, wake word memakai en-US dengan model khusus (paling akurat di uji audio sintetis, termasuk suara Indonesia).
+- Mikrofon yang dipilih manual (mis. webcam USB) bisa memicu "konfigurasi audio berubah" setiap kali dibuka, sehingga Laras menyalakan ulang mikrofon tiap detik. Laras kini mengabaikan pemberitahuan bila mesin audio masih berjalan, memberi jeda lebih panjang pada perubahan beruntun, dan setelah 4 kali dalam 20 detik memakai mikrofon default sistem.
 
 ## 1.1.1 — 27 Desember 2026
 Perbaikan: ChatGPT Desktop "Tidak ditemukan" di Mac yang memakai aplikasi ChatGPT baru.
