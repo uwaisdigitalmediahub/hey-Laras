@@ -103,6 +103,18 @@ public struct WakeWordMatcher: Sendable {
     public func match(_ transcript: String) -> WakeMatch? {
         var toks = WakeWordMatcher.tokens(transcript)
         guard !toks.isEmpty else { return nil }
+        // "heylaras" / "hailaras" / "halolaras" (salam dan nama tersambung) -> dua kata
+        var split: [String] = []
+        let allGreetings = WakeWordMatcher.greetingGroups.values.reduce(Set<String>()) { $0.union($1) }
+        for t in toks {
+            var done = false
+            for name in WakeWordMatcher.baseNames where t.count > name.count && t.hasSuffix(name) {
+                let prefix = String(t.dropLast(name.count))
+                if allGreetings.contains(prefix) { split.append(prefix); split.append(name); done = true; break }
+            }
+            if !done { split.append(t) }
+        }
+        toks = split
         // "lara s" -> "laras"
         var merged: [String] = []
         var i = 0

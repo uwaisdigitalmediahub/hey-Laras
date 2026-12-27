@@ -13,6 +13,13 @@ final class WakeWordMatcherTests: XCTestCase {
         XCTAssertEqual(m.match("hey lara s")?.phrase, "Hey Laras")
     }
 
+    func testJoinedGreetingAndName() {
+        let m = WakeWordMatcher(enabled: [.heyLaras, .haloLaras, .haiLaras], sensitivity: 0.5)
+        XCTAssertEqual(m.match("Heylaras")?.phrase, "Hey Laras")
+        XCTAssertEqual(m.match("hailaras buka skydive")?.remainder, "buka skydive")
+        XCTAssertNil(m.match("pelaras"))
+    }
+
     func testRemainder() {
         XCTAssertEqual(m.match("Hey Laras, buka Skydive")?.remainder, "buka skydive")
         XCTAssertEqual(m.match("Hey Laras")?.remainder, "")
@@ -100,6 +107,29 @@ final class VADTests: XCTestCase {
         XCTAssertGreaterThan(v.noiseFloorDB, -55)
         // Pada ruangan bising, suara -45 dBFS tidak dianggap ucapan.
         XCTAssertGreaterThan(v.thresholdDB, -45)
+    }
+
+    func testConstantLoudNoiseDoesNotBlockDetection() {
+        // Ruangan dengan kebisingan -40 dBFS terus-menerus (di atas ambang awal).
+        let v = VoiceActivityDetector(sensitivity: 0.5, initialNoiseFloorDB: -60)
+        var events: [VADEvent] = []
+        for _ in 0..<150 { if let e = v.process(levelDB: -40, durationMs: 100) { events.append(e) } }
+        XCTAssertFalse(v.isSpeaking, "kebisingan tetap tidak boleh dianggap bicara terus")
+        XCTAssertGreaterThan(v.noiseFloorDB, -44)
+        events.removeAll()
+        // Lalu orang berbicara lebih keras dari kebisingan.
+        for _ in 0..<6 { if let e = v.process(levelDB: -22, durationMs: 100) { events.append(e) } }
+        XCTAssertEqual(events, [.speechStarted])
+        for _ in 0..<10 { if let e = v.process(levelDB: -40, durationMs: 100) { events.append(e) } }
+        XCTAssertEqual(events, [.speechStarted, .speechEnded])
+    }
+
+    func testNormalSpeechWithPausesKeepsLowFloor() {
+        let v = VoiceActivityDetector(sensitivity: 0.5, initialNoiseFloorDB: -60)
+        for _ in 0..<30 { _ = v.process(levelDB: -62, durationMs: 100) }
+        // Bicara 6 detik dengan jeda antarkata.
+        for i in 0..<60 { _ = v.process(levelDB: i % 4 == 0 ? -61 : -25, durationMs: 100) }
+        XCTAssertLessThan(v.noiseFloorDB, -50)
     }
 
     func testSensitivityLowersThreshold() {

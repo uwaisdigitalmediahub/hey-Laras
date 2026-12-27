@@ -58,6 +58,7 @@ public final class WakeWordDetector {
     private var fireWork: DispatchWorkItem?
     private var endWork: DispatchWorkItem?
     private var lastFire = Date.distantPast
+    private var lastSessionEnd = Date.distantPast
     private var lastLevelReport = Date.distantPast
     private var paused = false
     public private(set) var sessionsStarted = 0
@@ -168,7 +169,19 @@ public final class WakeWordDetector {
                 queue.asyncAfter(deadline: .now() + 0.35, execute: work)
             }
         case .none:
-            break
+            // Suara masih berlangsung setelah sesi sebelumnya ditutup (mis. ruangan bising
+            // atau bicara panjang): buka sesi baru agar "Hey Laras" tetap terdengar.
+            if request == nil, vad.isSpeaking, now.timeIntervalSince(lastSessionEnd) > 0.5,
+               now.timeIntervalSince(lastFire) >= config.cooldownSeconds {
+                startSession()
+            }
+        }
+    }
+
+    /// Ringkasan keadaan deteksi untuk Diagnostik.
+    public var debugSummary: String {
+        queue.sync {
+            "sesi pengenalan: \(sessionsStarted), lantai kebisingan \(String(format: "%.0f", vad.noiseFloorDB)) dBFS, ambang \(String(format: "%.0f", vad.thresholdDB)) dBFS, bicara: \(vad.isSpeaking ? "ya" : "tidak"), sesi aktif: \(request != nil ? "ya" : "tidak")" + (lastSessionProblem.isEmpty ? "" : ", masalah: \(lastSessionProblem)")
         }
     }
 
@@ -275,6 +288,7 @@ public final class WakeWordDetector {
         request = nil
         task = nil
         sessionStart = nil
+        lastSessionEnd = Date()
         sessionID += 1
         ring.clear()
         DispatchQueue.main.async { self.onSessionChange?(false) }

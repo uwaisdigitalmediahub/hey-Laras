@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.2 — 27 Desember 2026
+Perbaikan: panggilan "Hey Laras" tidak memicu apa pun, padahal tombol Test ChatGPT Voice berhasil.
+- Penyebab: deteksi suara (VAD) hanya menyesuaikan lantai kebisingan saat ruangan sunyi. Di ruangan yang terus bising (kipas, AC, TV, mikrofon webcam dengan gain tinggi) Laras menganggap "sedang ada yang bicara" terus-menerus. Setelah sesi pengenalan pertama ditutup (7 detik), sesi baru tidak pernah dibuka lagi, jadi "Hey Laras" tidak pernah sampai ke pengenal ucapan.
+- VAD kini memperkirakan kebisingan latar dari persentil ke-20 tingkat suara 5 detik terakhir (juga saat status bicara) dan mengakhiri status bicara yang tidak berhenti 8 detik.
+- Bila suara masih berlangsung setelah sesi ditutup, Laras membuka sesi pengenalan baru.
+- Wake word yang ditulis tersambung oleh pengenal ucapan ("Heylaras", "Hailaras") kini dikenali.
+- Diagnostik menampilkan jumlah sesi pengenalan, lantai kebisingan, ambang, dan status bicara.
+
 ## 1.1.1 — 27 Desember 2026
 Perbaikan: ChatGPT Desktop "Tidak ditemukan" di Mac yang memakai aplikasi ChatGPT baru.
 - Sejak Juli 2026 aplikasi ChatGPT untuk Mac adalah aplikasi baru (gabungan Chat, Work, dan Codex) dengan bundle id `com.openai.codex`. Versi 1.1.0 hanya mencari aplikasi lama (`com.openai.chat`, kini ChatGPT Classic), jadi aplikasi baru tidak terdeteksi.

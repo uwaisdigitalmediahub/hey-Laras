@@ -11,9 +11,18 @@ public final class VoiceActivityDetector {
     public var sensitivity: Double { didSet { sensitivity = min(max(sensitivity, 0), 1) } }
     public var minSpeechMs: Double = 120
     public var hangoverMs: Double = 700
+    /// Suara yang tidak berhenti selama ini dianggap kebisingan latar (kipas, AC, TV),
+    /// bukan ucapan: lantai kebisingan dinaikkan dan status bicara diakhiri.
+    public var maxSpeechMs: Double = 8000
+    /// Jendela riwayat untuk memperkirakan kebisingan latar (persentil rendah).
+    public var historyMs: Double = 5000
 
     private var aboveMs: Double = 0
     private var belowMs: Double = 0
+    private var speakingMs: Double = 0
+    private var history: [(level: Float, ms: Double)] = []
+    private var historyTotal: Double = 0
+    private var sinceEstimate: Double = 0
 
     public init(sensitivity: Double = 0.5, initialNoiseFloorDB: Float = -60) {
         self.sensitivity = min(max(sensitivity, 0), 1)
@@ -29,12 +38,38 @@ public final class VoiceActivityDetector {
     public func setNoiseFloor(_ db: Float) { noiseFloorDB = min(max(db, -90), -20) }
 
     public func reset() {
-        isSpeaking = false; aboveMs = 0; belowMs = 0
+        isSpeaking = false; aboveMs = 0; belowMs = 0; speakingMs = 0
+    }
+
+    /// Persentil ke-20 tingkat suara dalam beberapa detik terakhir: perkiraan kebisingan latar
+    /// yang tetap benar walau ruangan terus bising. Jeda antarkata membuat ucapan tidak menaikkannya.
+    private func backgroundEstimate() -> Float? {
+        guard historyTotal >= historyMs * 0.8 else { return nil }
+        let sorted = history.map { $0.level }.sorted()
+        return sorted[Int(Double(sorted.count - 1) * 0.2)]
     }
 
     /// Memproses satu potong audio. `levelDB` adalah RMS dalam dBFS.
     public func process(levelDB: Float, durationMs: Double) -> VADEvent? {
         let level = levelDB.isFinite ? levelDB : -120
+        history.append((level, durationMs)); historyTotal += durationMs
+        while historyTotal > historyMs, history.count > 1 { historyTotal -= history.removeFirst().ms }
+        sinceEstimate += durationMs
+        if sinceEstimate >= 500 {
+            sinceEstimate = 0
+            // Kebisingan latar naik di atas lantai: ikuti, juga saat status bicara.
+            if let bg = backgroundEstimate(), bg > noiseFloorDB + 3 {
+                noiseFloorDB = min(-20, bg)
+            }
+        }
+        if isSpeaking {
+            speakingMs += durationMs
+            if speakingMs >= maxSpeechMs {
+                if let bg = backgroundEstimate() { noiseFloorDB = min(-20, max(noiseFloorDB, bg)) }
+                isSpeaking = false; aboveMs = 0; belowMs = 0; speakingMs = 0
+                return .speechEnded
+            }
+        }
         if !isSpeaking {
             // Lantai kebisingan menyesuaikan pelan saat sunyi, cepat saat turun.
             if level < noiseFloorDB {
@@ -48,6 +83,7 @@ public final class VoiceActivityDetector {
             belowMs = 0
             if !isSpeaking && aboveMs >= minSpeechMs {
                 isSpeaking = true
+                speakingMs = 0
                 return .speechStarted
             }
         } else {
@@ -56,6 +92,7 @@ public final class VoiceActivityDetector {
             if isSpeaking && belowMs >= hangoverMs {
                 isSpeaking = false
                 aboveMs = 0
+                speakingMs = 0
                 return .speechEnded
             }
         }
