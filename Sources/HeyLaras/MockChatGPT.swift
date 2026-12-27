@@ -7,8 +7,22 @@ import Carbon
 @MainActor
 enum MockChatGPT {
     static var window: NSWindow?
+    static var keyMonitor: Any?
 
-    static func show() {
+    /// unified = meniru ChatGPT baru: tidak ada tombol Voice yang dikenali,
+    /// Voice dinyalakan dengan pintasan Control+Shift+V saat jendela aktif.
+    static func show(unified: Bool = false) {
+        MockState.shared.unified = unified
+        if unified {
+            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
+                let f = e.modifierFlags.intersection(.deviceIndependentFlagsMask)
+                if e.keyCode == UInt16(kVK_ANSI_V), f.contains(.control), f.contains(.shift), !f.contains(.command) {
+                    MainActor.assumeIsolated { MockState.shared.voice = true; MockChatGPT.log("SHORTCUT_VOICE") }
+                    return nil
+                }
+                return e
+            }
+        }
         NSApp.setActivationPolicy(.regular)
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 360), styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.title = "Mock ChatGPT"
@@ -44,6 +58,7 @@ final class MockState: ObservableObject {
     static let shared = MockState()
     @Published var voice = false
     @Published var dictated = false
+    @Published var unified = false
 }
 
 final class MockTarget: NSObject {
@@ -73,7 +88,12 @@ struct MockChatGPTView: View {
                     Button { MockChatGPT.log("MUTE") } label: { Image(systemName: "mic.slash") }
                         .accessibilityLabel("Mute microphone")
                     Button { state.voice = false; MockChatGPT.log("END_VOICE") } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("End voice mode")
+                        .accessibilityLabel(state.unified ? "End call" : "End voice mode")
+                } else if state.unified {
+                    Button { state.dictated = true; MockChatGPT.log("DICTATE") } label: { Image(systemName: "mic") }
+                        .accessibilityLabel("Dictate")
+                    Button { MockChatGPT.log("SEND") } label: { Image(systemName: "arrow.up") }
+                        .accessibilityLabel("Send prompt")
                 } else {
                     Button { state.dictated = true; MockChatGPT.log("DICTATE") } label: { Image(systemName: "mic") }
                         .accessibilityLabel("Dictate")

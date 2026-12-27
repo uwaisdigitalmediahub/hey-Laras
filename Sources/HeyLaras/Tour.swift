@@ -152,16 +152,24 @@ enum SelfTests {
     }
 
     /// Menguji otomatisasi tombol Voice terhadap aplikasi tiruan (MockChatGPT) dengan kode yang sama.
-    static func runAX(bundleID: String, output: URL, deepLink: Bool) {
+    static func runAX(bundleID: String, output: URL, deepLink: Bool, unifiedBehavior: Bool = false, selection: ChatGPTAppSelection = .custom) {
         Task { @MainActor in
-            var res: [String: Any] = ["trusted": AXPermission.isTrusted, "bundleID": bundleID]
+            var res: [String: Any] = ["trusted": AXPermission.isTrusted, "bundleID": bundleID, "selection": selection.rawValue]
             var cfg = ChatGPTConfig()
+            cfg.appSelection = selection
             cfg.bundleID = bundleID
+            cfg.customBehavesLikeUnified = unifiedBehavior
             cfg.start = .newChat
             cfg.fallbackToWeb = false
             cfg.useDeepLink = deepLink
             res["deepLink"] = deepLink
             let c = ChatGPTController(config: cfg)
+            let inst = c.installation()
+            res["installed"] = inst.installed
+            res["resolvedBundleID"] = inst.bundleID
+            res["resolvedPath"] = inst.path
+            res["resolvedVersion"] = inst.version
+            res["found"] = inst.found
             let t0 = Date()
             let first = await c.startVoice()
             res["firstStart"] = "\(first)"

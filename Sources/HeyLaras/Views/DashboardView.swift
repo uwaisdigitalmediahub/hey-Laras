@@ -69,7 +69,7 @@ struct DashboardView: View {
             HStack(alignment: .top, spacing: 16) {
                 Card("Status", symbol: "info.circle") {
                     StatRow(label: "Mikrofon", value: engine.isCapturing ? engine.micName : (engine.state == .conversationActive ? "Dilepas untuk ChatGPT" : "Tidak aktif"))
-                    StatRow(label: "ChatGPT Desktop", value: engine.chatgptInfo.installed ? "Terpasang \(engine.chatgptInfo.version)" : "Tidak ditemukan",
+                    StatRow(label: "ChatGPT Desktop", value: engine.chatgptInfo.installed ? "\(engine.chatgptInfo.flavor.label) \(engine.chatgptInfo.version)" : "Tidak ditemukan",
                             color: engine.chatgptInfo.installed ? .primary : .orange)
                     StatRow(label: "Provider aktif", value: engine.settings.activeProvider.label)
                     StatRow(label: "OpenClaw", value: assistant.openClawStatus.map { $0.gatewayReachable ? "Terhubung" : ($0.cliPath != nil ? "Terpasang, gateway belum terhubung" : "Tidak terdeteksi") } ?? "Belum diperiksa")

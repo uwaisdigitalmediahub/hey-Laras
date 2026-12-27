@@ -14,9 +14,41 @@ public enum ConversationStart: String, Codable, CaseIterable, Identifiable, Send
     public var label: String { self == .newChat ? "Percakapan baru" : "Lanjutkan percakapan terakhir" }
 }
 
+/// Aplikasi ChatGPT desktop yang dipakai.
+/// Sejak Juli 2026 OpenAI memakai aplikasi ChatGPT baru (gabungan Chat, Work, dan Codex,
+/// bundle id com.openai.codex). Aplikasi lama kini bernama ChatGPT Classic (com.openai.chat)
+/// dan menurut OpenAI berhenti pada 30 Januari 2027.
+public enum ChatGPTAppSelection: String, Codable, CaseIterable, Identifiable, Sendable {
+    case auto, unified, classic, custom
+    public var id: String { rawValue }
+    public var label: String {
+        switch self {
+        case .auto: return "Otomatis (utamakan ChatGPT baru)"
+        case .unified: return "ChatGPT baru (com.openai.codex)"
+        case .classic: return "ChatGPT Classic (com.openai.chat)"
+        case .custom: return "Bundle ID lain"
+        }
+    }
+}
+
+public enum ChatGPTFlavor: String, Codable, Sendable {
+    case unified, classic, custom
+    public var label: String {
+        switch self {
+        case .unified: return "ChatGPT baru"
+        case .classic: return "ChatGPT Classic"
+        case .custom: return "Aplikasi pilihan"
+        }
+    }
+}
+
 public struct ChatGPTConfig: Codable, Equatable, Sendable {
+    public static let unifiedBundleID = "com.openai.codex"
+    public static let classicBundleID = "com.openai.chat"
     public var target: ChatGPTTarget = .desktop
+    public var appSelection: ChatGPTAppSelection = .auto
     public var fallbackToWeb: Bool = true
+    /// Hanya dipakai bila appSelection = .custom.
     public var bundleID: String = "com.openai.chat"
     public var start: ConversationStart = .newChat
     public var webURL: String = "https://chatgpt.com/"
@@ -43,6 +75,26 @@ public struct ChatGPTConfig: Codable, Equatable, Sendable {
     public var useDeepLink: Bool = true
     public var deepLinkNewVoice: String = "chatgpt://new-voice-conversation"
     public var deepLinkEndVoice: String = "chatgpt://end-voice-conversation"
+    /// ChatGPT baru: pintasan bawaan perintah "Start voice mode" (composer.startVoiceMode)
+    /// di aplikasi 26.1218 adalah Control+Shift+V dan hanya berlaku saat jendela ChatGPT aktif.
+    /// Bisa diganti bila pengguna mengubahnya di pengaturan ChatGPT.
+    public var unifiedVoiceShortcut: String = "ctrl+shift+v"
+    /// ChatGPT baru berbasis Electron, jadi label tombolnya berbeda dari ChatGPT Classic.
+    public var unifiedVoiceButton = AXLabelMatcher(
+        include: ["start voice mode", "start voice chat", "new voice chat", "start voice", "voice mode", "voice chat", "realtime voice",
+                  "mulai mode suara", "mulai obrolan suara", "obrolan suara baru", "mode suara", "obrolan suara", "percakapan suara"],
+        exclude: ["dictat", "dikte", "transcri", "end", "stop", "exit", "akhiri", "hentikan", "keluar", "settings", "pengaturan", "mute", "bisu", "history", "riwayat"])
+    public var unifiedActiveIndicator = AXLabelMatcher(
+        include: ["end call", "end voice", "end voice chat", "stop voice", "exit voice", "mute microphone", "unmute microphone", "mute output",
+                  "akhiri panggilan", "akhiri obrolan suara", "akhiri suara", "bisukan mikrofon", "nyalakan mikrofon"],
+        exclude: [])
+    public var unifiedEndButton = AXLabelMatcher(
+        include: ["end call", "end voice chat", "end voice", "stop voice", "exit voice", "akhiri panggilan", "akhiri obrolan suara", "akhiri suara"],
+        exclude: ["mute", "bisukan"])
+    public var unifiedNewChatMenu = AXLabelMatcher(include: ["new chat", "obrolan baru", "chat baru", "percakapan baru"],
+                                                   exclude: ["window", "jendela", "temporary", "sementara", "project", "proyek"])
+    /// Untuk uji: aplikasi dengan bundle id lain diperlakukan seperti ChatGPT baru.
+    public var customBehavesLikeUnified: Bool = false
     public var launchTimeout: Double = 15
     public var findTimeout: Double = 8
     public var verifyTimeout: Double = 6
@@ -84,26 +136,138 @@ public final class ChatGPTController {
         public let version: String
         public let running: Bool
         public let urlSchemes: [String]
+        public var bundleID: String = ""
+        public var flavor: ChatGPTFlavor = .unified
+        /// Semua aplikasi ChatGPT yang ditemukan, untuk diagnostik.
+        public var found: [String] = []
+        /// Lokasi yang diperiksa bila tidak ada yang ditemukan.
+        public var searched: [String] = []
+        public static let none = Installation(installed: false, path: "", version: "", running: false, urlSchemes: [])
     }
 
-    public func installation() -> Installation {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: config.bundleID) else {
-            return Installation(installed: false, path: "", version: "", running: false, urlSchemes: [])
+    public struct FoundApp: Sendable, Equatable {
+        public let url: URL
+        public let bundleID: String
+        public let flavor: ChatGPTFlavor
+        public let version: String
+    }
+
+    static let searchFolders: [String] = {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return ["/Applications", "\(home)/Applications", "/Applications/Setapp", "/Applications/Utilities"]
+    }()
+
+    /// Mencari salinan aplikasi dengan bundle id tertentu: Launch Services dulu,
+    /// lalu folder Applications. Salinan di Tempat Sampah atau di DMG yang masih terpasang diabaikan.
+    static func locate(bundleID: String) -> [URL] {
+        var urls: [URL] = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: bundleID)
+        if let u = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) { urls.insert(u, at: 0) }
+        let fm = FileManager.default
+        for folder in searchFolders {
+            guard let items = try? fm.contentsOfDirectory(atPath: folder) else { continue }
+            for item in items where item.hasSuffix(".app") {
+                let url = URL(fileURLWithPath: folder).appendingPathComponent(item)
+                if Bundle(url: url)?.bundleIdentifier == bundleID { urls.append(url) }
+            }
         }
+        var seen = Set<String>()
+        let usable = urls.filter { u in
+            let p = u.standardizedFileURL.path
+            guard !p.contains("/.Trash/"), !p.hasPrefix("/Volumes/"), !p.contains("/AppTranslocation/"),
+                  fm.fileExists(atPath: p), seen.insert(p).inserted else { return false }
+            return true
+        }
+        // /Applications lebih dulu.
+        return usable.sorted { a, b in
+            let ra = a.path.hasPrefix("/Applications/") ? 0 : 1, rb = b.path.hasPrefix("/Applications/") ? 0 : 1
+            return ra < rb
+        }
+    }
+
+    private static func version(of url: URL) -> String {
         let bundle = Bundle(url: url)
         let v = (bundle?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "?"
         let b = (bundle?.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? ""
-        var schemes: [String] = []
-        if let types = bundle?.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] {
-            for t in types { schemes += (t["CFBundleURLSchemes"] as? [String]) ?? [] }
-        }
-        let running = !NSRunningApplication.runningApplications(withBundleIdentifier: config.bundleID).isEmpty
-        return Installation(installed: true, path: url.path, version: b.isEmpty ? v : "\(v) (\(b))", running: running, urlSchemes: schemes)
+        return b.isEmpty ? v : "\(v) (\(b))"
     }
 
-    public var runningApp: NSRunningApplication? {
-        NSRunningApplication.runningApplications(withBundleIdentifier: config.bundleID).first
+    /// Semua aplikasi ChatGPT yang relevan di Mac ini, urut sesuai pilihan pengguna.
+    public func candidates() -> [FoundApp] {
+        let wanted: [(String, ChatGPTFlavor)]
+        switch config.appSelection {
+        case .auto: wanted = [(ChatGPTConfig.unifiedBundleID, .unified), (ChatGPTConfig.classicBundleID, .classic)]
+        case .unified: wanted = [(ChatGPTConfig.unifiedBundleID, .unified)]
+        case .classic: wanted = [(ChatGPTConfig.classicBundleID, .classic)]
+        case .custom:
+            let id = config.bundleID.trimmingCharacters(in: .whitespaces)
+            let flavor: ChatGPTFlavor = id == ChatGPTConfig.unifiedBundleID ? .unified : (id == ChatGPTConfig.classicBundleID ? .classic : .custom)
+            wanted = id.isEmpty ? [] : [(id, flavor)]
+        }
+        var out: [FoundApp] = []
+        for (id, flavor) in wanted {
+            for u in Self.locate(bundleID: id) { out.append(FoundApp(url: u, bundleID: id, flavor: flavor, version: Self.version(of: u))) }
+        }
+        return out
     }
+
+    /// Aplikasi yang akan dipakai. Bila salah satu sedang berjalan, itu yang dipilih.
+    public func resolvedApp() -> FoundApp? {
+        let all = candidates()
+        for c in all where !NSRunningApplication.runningApplications(withBundleIdentifier: c.bundleID).isEmpty {
+            // Hanya pilih yang berjalan bila jenisnya sama urutannya dengan yang pertama (tidak menimpa pilihan pengguna).
+            if c.flavor == all.first?.flavor { return c }
+        }
+        return all.first
+    }
+
+    public func installation() -> Installation {
+        let all = candidates()
+        guard let app = resolvedApp() else {
+            var i = Installation.none
+            i.searched = ["Launch Services: " + (config.appSelection == .custom ? config.bundleID : "com.openai.codex, com.openai.chat")] + Self.searchFolders
+            return i
+        }
+        var schemes: [String] = []
+        if let types = Bundle(url: app.url)?.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] {
+            for t in types { schemes += (t["CFBundleURLSchemes"] as? [String]) ?? [] }
+        }
+        let running = !NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).isEmpty
+        var i = Installation(installed: true, path: app.url.path, version: app.version, running: running, urlSchemes: schemes)
+        i.bundleID = app.bundleID
+        i.flavor = app.flavor
+        i.found = all.map { "\($0.flavor.label) \($0.version) di \($0.url.path)" }
+        return i
+    }
+
+    /// Bundle id aplikasi yang sedang dipakai (untuk pencarian proses).
+    public var activeBundleID: String { resolvedApp()?.bundleID ?? (config.appSelection == .custom ? config.bundleID : ChatGPTConfig.unifiedBundleID) }
+
+    public var runningApp: NSRunningApplication? {
+        for c in candidates() {
+            if let r = NSRunningApplication.runningApplications(withBundleIdentifier: c.bundleID).first { return r }
+        }
+        return nil
+    }
+
+    private var currentFlavor: ChatGPTFlavor = .unified
+
+    private var webMode = false
+    private func union(_ a: AXLabelMatcher, _ b: AXLabelMatcher) -> AXLabelMatcher {
+        AXLabelMatcher(include: a.include + b.include.filter { !a.include.contains($0) }, exclude: a.exclude + b.exclude.filter { !a.exclude.contains($0) })
+    }
+    private var voiceMatcher: AXLabelMatcher {
+        if webMode { return union(config.voiceButton, config.unifiedVoiceButton) }
+        return currentFlavor == .unified ? config.unifiedVoiceButton : config.voiceButton
+    }
+    private var activeMatcher: AXLabelMatcher {
+        if webMode { return union(config.activeIndicator, config.unifiedActiveIndicator) }
+        return currentFlavor == .unified ? config.unifiedActiveIndicator : config.activeIndicator
+    }
+    private var endMatcher: AXLabelMatcher {
+        if webMode { return union(config.endButton, config.unifiedEndButton) }
+        return currentFlavor == .unified ? config.unifiedEndButton : config.endButton
+    }
+    private var newChatMatcher: AXLabelMatcher { currentFlavor == .unified ? config.unifiedNewChatMenu : config.newChatMenu }
 
     // MARK: Mulai Voice
 
@@ -132,15 +296,31 @@ public final class ChatGPTController {
 
     private func sleep(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000)) }
 
+    private func notFoundOutcome() -> VoiceStartOutcome {
+        let which: String
+        switch config.appSelection {
+        case .auto: which = "ChatGPT baru (com.openai.codex) maupun ChatGPT Classic (com.openai.chat)"
+        case .unified: which = "ChatGPT baru (com.openai.codex)"
+        case .classic: which = "ChatGPT Classic (com.openai.chat)"
+        case .custom: which = "aplikasi dengan bundle id \(config.bundleID)"
+        }
+        return .failed(reason: "Laras tidak menemukan \(which) di Mac ini.",
+                       steps: ["Pasang aplikasi ChatGPT dari chatgpt.com/download, pindahkan ke folder Applications, buka sekali dan login.",
+                               "Kalau ChatGPT sudah terpasang, tekan Periksa ulang di halaman ChatGPT Voice dan lihat daftar lokasi yang diperiksa.",
+                               "Atau pilih ChatGPT Web di halaman ChatGPT Voice."])
+    }
+
     private func startDesktop() async -> VoiceStartOutcome {
         currentTarget = .desktop
-        guard let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: config.bundleID) else {
-            return .failed(reason: "Aplikasi ChatGPT Desktop (\(config.bundleID)) tidak ditemukan di Mac ini.",
-                           steps: ["Pasang ChatGPT untuk macOS dari situs resmi OpenAI dan login.", "Atau pilih ChatGPT Web di halaman ChatGPT Voice."])
-        }
-        let wasRunning = runningApp != nil
+        webMode = false
+        guard let found = resolvedApp() else { return notFoundOutcome() }
+        let unified = found.flavor == .unified || (found.flavor == .custom && config.customBehavesLikeUnified)
+        currentFlavor = unified ? .unified : .classic
+        let appURL = found.url
+        let existing = NSRunningApplication.runningApplications(withBundleIdentifier: found.bundleID).first
+        let wasRunning = existing != nil
         let app: NSRunningApplication
-        if let r = runningApp {
+        if let r = existing {
             app = r
             app.activate(options: [.activateAllWindows])
         } else {
@@ -154,6 +334,11 @@ public final class ChatGPTController {
         }
         currentPid = app.processIdentifier
         let ax = AXNode.application(pid: app.processIdentifier)
+        if unified {
+            // ChatGPT baru berbasis Electron: pohon aksesibilitasnya baru terbuka bila diminta.
+            ax.setBool("AXManualAccessibility", true)
+        }
+        LarasLog.shared.info("chatgpt", "Memakai \(found.flavor.label) \(found.version) di \(appURL.path)")
 
         // Tunggu jendela siap.
         let deadline = Date().addingTimeInterval(config.launchTimeout)
@@ -163,7 +348,8 @@ public final class ChatGPTController {
             if wasRunning {
                 // Aplikasi berjalan tanpa jendela: minta jendela utama.
                 app.activate(options: [.activateAllWindows])
-                _ = KeyShortcut.parse("cmd+0")?.post(toPid: app.processIdentifier)
+                if !unified { _ = KeyShortcut.parse("cmd+0")?.post(toPid: app.processIdentifier) }
+                else { NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil) }
             }
             await sleep(0.4)
         }
@@ -172,7 +358,12 @@ public final class ChatGPTController {
                            steps: ["Pastikan ChatGPT sudah login dan tidak menampilkan layar pembaruan.", "Buka jendela ChatGPT sekali secara manual."])
         }
         app.activate(options: [.activateAllWindows])
-        await sleep(0.3)
+        if unified {
+            ax.setBool("AXManualAccessibility", true)
+            await sleep(0.8)
+        } else {
+            await sleep(0.3)
+        }
 
         if voiceActive(in: ax) {
             lastMethod = "desktop"
@@ -180,7 +371,8 @@ public final class ChatGPTController {
         }
 
         var newChatDone = false
-        if config.useDeepLink, config.start == .newChat, let link = URL(string: config.deepLinkNewVoice), link.scheme == "chatgpt" {
+        if !unified, config.useDeepLink, config.start == .newChat,
+           let link = URL(string: config.deepLinkNewVoice), link.scheme == "chatgpt" {
             onConnecting?()
             let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
             if (try? await NSWorkspace.shared.open([link], withApplicationAt: appURL, configuration: cfg)) != nil {
@@ -199,13 +391,42 @@ public final class ChatGPTController {
         }
 
         if config.start == .newChat && !newChatDone {
-            if !pressMenu(in: ax, matcher: config.newChatMenu) {
+            if !pressMenu(in: ax, matcher: newChatMatcher) {
                 _ = KeyShortcut.parse(config.newChatShortcut)?.post(toPid: app.processIdentifier)
             }
             await sleep(0.8)
         }
 
-        return await pressVoice(ax: ax, pid: app.processIdentifier, methodName: "ChatGPT Desktop (Aksesibilitas)")
+        if !unified {
+            return await pressVoice(ax: ax, pid: app.processIdentifier, methodName: "ChatGPT Desktop (Aksesibilitas)")
+        }
+
+        // ChatGPT baru: tombol Voice lewat Aksesibilitas dulu, lalu pintasan bawaan "Start voice mode".
+        let saved = config.findTimeout
+        config.findTimeout = 3
+        let r = await pressVoice(ax: ax, pid: app.processIdentifier, methodName: "ChatGPT (tombol Voice)")
+        config.findTimeout = saved
+        if case .failed = r {} else { return r }
+        guard let sc = KeyShortcut.parse(config.unifiedVoiceShortcut) else {
+            return .failed(reason: "Tombol Voice tidak ditemukan dan pintasan Voice '\(config.unifiedVoiceShortcut)' tidak valid.",
+                           steps: ["Isi pintasan Voice ChatGPT di halaman ChatGPT Voice (bawaan ChatGPT: Control + Shift + V)."])
+        }
+        onConnecting?()
+        app.activate(options: [.activateAllWindows])
+        await sleep(0.3)
+        LarasLog.shared.info("chatgpt", "Mengirim pintasan Voice \(config.unifiedVoiceShortcut) ke ChatGPT")
+        // Pintasan ini hanya berlaku saat jendela ChatGPT aktif, jadi dikirim ke sistem setelah ChatGPT di depan.
+        guard sc.post() else {
+            return .failed(reason: "Pintasan Voice tidak bisa dikirim.", steps: ["Cek izin Aksesibilitas Hey Laras."])
+        }
+        let method = "ChatGPT (pintasan \(config.unifiedVoiceShortcut))"
+        lastMethod = method
+        let vDeadline = Date().addingTimeInterval(config.verifyTimeout + 2)
+        while Date() < vDeadline {
+            await sleep(0.5)
+            if voiceActive(in: ax) { return .verified(method: method) }
+        }
+        return .pressedUnverified(method: method)
     }
 
     private func pressVoice(ax: AXNode, pid: pid_t, methodName: String) async -> VoiceStartOutcome {
@@ -215,7 +436,7 @@ public final class ChatGPTController {
         while Date() < deadline {
             let roots = ax.windows.isEmpty ? [ax] : ax.windows
             var all: [AXCandidate] = []
-            for w in roots { all += AXFinder.candidates(in: w, matcher: config.voiceButton) }
+            for w in roots { all += AXFinder.candidates(in: w, matcher: voiceMatcher, maxNodes: currentFlavor == .unified || webMode ? 12000 : 6000) }
             chosen = all.first { $0.node.isEnabled && ($0.node.actions.contains(kAXPressAction) || $0.node.frame != nil) }
             if chosen != nil { break }
             await sleep(0.4)
@@ -249,6 +470,7 @@ public final class ChatGPTController {
 
     private func startWeb() async -> VoiceStartOutcome {
         currentTarget = .web
+        webMode = true
         guard let url = URL(string: config.webURL), url.scheme == "https" else {
             return .failed(reason: "Alamat ChatGPT Web tidak valid.", steps: ["Isi https://chatgpt.com/ di pengaturan."])
         }
@@ -289,7 +511,7 @@ public final class ChatGPTController {
 
     private func voiceActive(in ax: AXNode) -> Bool {
         let roots = ax.windows.isEmpty ? [ax] : ax.windows
-        for w in roots where !AXFinder.candidates(in: w, matcher: config.activeIndicator, maxNodes: 4000).isEmpty { return true }
+        for w in roots where !AXFinder.candidates(in: w, matcher: activeMatcher, maxNodes: currentFlavor == .unified || webMode ? 12000 : 4000).isEmpty { return true }
         return false
     }
 
@@ -311,13 +533,13 @@ public final class ChatGPTController {
         guard AXPermission.isTrusted, let pid = currentPid else { return false }
         let ax = AXNode.application(pid: pid)
         for w in ax.windows {
-            if let c = AXFinder.candidates(in: w, matcher: config.endButton).first(where: { $0.node.actions.contains(kAXPressAction) }) {
+            if let c = AXFinder.candidates(in: w, matcher: endMatcher).first(where: { $0.node.actions.contains(kAXPressAction) }) {
                 return c.node.perform(kAXPressAction) == .success
             }
         }
         // Cadangan: deep link akhiri Voice (hanya ChatGPT Desktop).
-        if currentTarget == .desktop, config.useDeepLink, let link = URL(string: config.deepLinkEndVoice), link.scheme == "chatgpt",
-           let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: config.bundleID) {
+        if currentTarget == .desktop, currentFlavor == .classic, config.useDeepLink, let link = URL(string: config.deepLinkEndVoice), link.scheme == "chatgpt",
+           let appURL = resolvedApp()?.url {
             let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false
             NSWorkspace.shared.open([link], withApplicationAt: appURL, configuration: cfg, completionHandler: nil)
             LarasLog.shared.info("chatgpt", "Mengakhiri Voice lewat \(config.deepLinkEndVoice)")
@@ -352,14 +574,15 @@ public final class ChatGPTController {
         guard AXPermission.isTrusted else { return "Izin Aksesibilitas belum diberikan." }
         guard let app = runningApp else { return "ChatGPT Desktop tidak sedang berjalan. Buka dulu, lalu pindai lagi." }
         let ax = AXNode.application(pid: app.processIdentifier)
-        var out = "ChatGPT pid \(app.processIdentifier)\n"
+        if app.bundleIdentifier != ChatGPTConfig.classicBundleID { ax.setBool("AXManualAccessibility", true); currentFlavor = .unified } else { currentFlavor = .classic }
+        var out = "ChatGPT pid \(app.processIdentifier) (\(app.bundleIdentifier ?? "?"))\n"
         if let bar = ax.menuBar { out += "== Menu ==\n" + AXFinder.dump(bar, maxNodes: 1200) + "\n" }
         for (i, w) in ax.windows.enumerated() {
             out += "== Jendela \(i + 1): \(w.title) ==\n" + AXFinder.dump(w) + "\n"
         }
-        let voice = ax.windows.flatMap { AXFinder.candidates(in: $0, matcher: config.voiceButton) }
+        let voice = ax.windows.flatMap { AXFinder.candidates(in: $0, matcher: voiceMatcher) }
         out += "\n== Kandidat tombol Voice ==\n" + (voice.isEmpty ? "(tidak ada)" : voice.prefix(5).map { "\($0.score) \($0.role): \($0.label)" }.joined(separator: "\n"))
-        let active = ax.windows.flatMap { AXFinder.candidates(in: $0, matcher: config.activeIndicator) }
+        let active = ax.windows.flatMap { AXFinder.candidates(in: $0, matcher: activeMatcher) }
         out += "\n== Tanda Voice aktif ==\n" + (active.isEmpty ? "(tidak ada)" : active.prefix(5).map { "\($0.role): \($0.label)" }.joined(separator: "\n"))
         return out
     }
@@ -372,7 +595,7 @@ public final class ChatGPTController {
         guard AXPermission.isTrusted else {
             return .failed(reason: "Izin Aksesibilitas belum diberikan.", steps: ["Nyalakan Hey Laras di Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas."])
         }
-        guard let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: config.bundleID) else {
+        guard let appURL = resolvedApp()?.url else {
             return .failed(reason: "ChatGPT Desktop tidak ditemukan.", steps: ["Skydive hanya ada di aplikasi ChatGPT untuk Mac."])
         }
         if runningApp == nil {

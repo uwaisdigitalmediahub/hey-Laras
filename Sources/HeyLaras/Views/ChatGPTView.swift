@@ -7,20 +7,41 @@ struct ChatGPTView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            PageHeader(title: "ChatGPT Voice", subtitle: "Fitur utama. Laras membuka ChatGPT Desktop dan menekan tombol Voice Conversation memakai Accessibility API, dengan akun ChatGPT yang sudah login. Tidak memakai API berbayar.")
+            PageHeader(title: "ChatGPT Voice", subtitle: "Fitur utama. Laras membuka aplikasi ChatGPT dan menyalakan Voice memakai Accessibility API, dengan akun ChatGPT yang sudah login. Tidak memakai API berbayar.")
 
             Card("ChatGPT Desktop di Mac ini", symbol: "desktopcomputer") {
                 let i = engine.chatgptInfo
-                StatRow(label: "Status", value: i.installed ? "Terpasang" : "Tidak ditemukan", color: i.installed ? .green : .orange)
+                StatRow(label: "Status", value: i.installed ? "Terpasang (\(i.flavor.label))" : "Tidak ditemukan", color: i.installed ? .green : .orange)
                 if i.installed {
                     StatRow(label: "Versi", value: i.version)
+                    StatRow(label: "Bundle ID", value: i.bundleID)
                     StatRow(label: "Lokasi", value: i.path)
                     StatRow(label: "Sedang berjalan", value: i.running ? "Ya" : "Tidak")
-                    StatRow(label: "Skema URL", value: i.urlSchemes.isEmpty ? "Tidak ada" : i.urlSchemes.joined(separator: ", "))
+                    if i.found.count > 1 {
+                        Text("Juga ditemukan: " + i.found.dropFirst().joined(separator: "; "))
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    Text("Yang diperiksa: " + i.searched.joined(separator: ", ") + ". Pasang ChatGPT dari chatgpt.com/download, pindahkan ke folder Applications, buka sekali, lalu tekan Periksa ulang.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Hasil pemeriksaan (Desember 2026, ChatGPT 1.2026.183): tidak ada pintasan keyboard, App Intents, atau AppleScript untuk Voice. Aplikasi mendaftarkan skema chatgpt:// dan bineranya memuat rute chatgpt://new-voice-conversation, tetapi rute itu belum didokumentasikan OpenAI. Laras mencoba rute itu dulu (metode A) dan selalu memverifikasi hasilnya; bila tidak terbukti aktif, Laras menekan tombol Voice lewat Aksesibilitas (metode B).")
+                Picker("Aplikasi", selection: $engine.settings.chatgpt.appSelection) {
+                    ForEach(ChatGPTAppSelection.allCases) { Text($0.label).tag($0) }
+                }
+                .onChange(of: engine.settings.chatgpt.appSelection) { _, _ in engine.refreshChatGPTInfo() }
+                if engine.settings.chatgpt.appSelection == .custom {
+                    HStack {
+                        Text("Bundle ID")
+                        TextField("com.openai.codex", text: $engine.settings.chatgpt.bundleID).textFieldStyle(.roundedBorder)
+                    }
+                }
+                Text("Sejak Juli 2026 OpenAI memakai aplikasi ChatGPT baru (gabungan Chat, Work, dan Codex, bundle id com.openai.codex). Di sana Laras menekan tombol Voice lewat Aksesibilitas, atau memakai pintasan bawaan Voice ChatGPT (Control + Shift + V, hasil pemeriksaan versi 26.1218), lalu memastikan percakapan benar-benar aktif. Aplikasi lama bernama ChatGPT Classic (com.openai.chat); menurut OpenAI aplikasi itu berhenti 30 Januari 2027. Untuk Classic, Laras mencoba rute chatgpt://new-voice-conversation dulu.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Toggle("Coba deep link chatgpt://new-voice-conversation dulu (metode A)", isOn: $engine.settings.chatgpt.useDeepLink)
+                HStack {
+                    Text("Pintasan Voice di ChatGPT baru")
+                    TextField("ctrl+shift+v", text: $engine.settings.chatgpt.unifiedVoiceShortcut).textFieldStyle(.roundedBorder).frame(width: 140)
+                }
+                Toggle("ChatGPT Classic: coba deep link chatgpt://new-voice-conversation dulu", isOn: $engine.settings.chatgpt.useDeepLink)
                 HStack {
                     Button("Periksa ulang") { engine.refreshChatGPTInfo() }
                     Button(testing ? "Menguji…" : "Test ChatGPT Voice") {
@@ -64,10 +85,11 @@ struct ChatGPTView: View {
                 PatternEditor(title: "Tanda Voice aktif", matcher: $engine.settings.chatgpt.activeIndicator)
                 PatternEditor(title: "Tombol akhiri Voice", matcher: $engine.settings.chatgpt.endButton)
                 PatternEditor(title: "Menu percakapan baru", matcher: $engine.settings.chatgpt.newChatMenu)
-                HStack {
-                    Text("Bundle ID ChatGPT")
-                    TextField("com.openai.chat", text: $engine.settings.chatgpt.bundleID).textFieldStyle(.roundedBorder)
-                }
+                Text("ChatGPT baru").font(.subheadline.weight(.semibold)).padding(.top, 4)
+                PatternEditor(title: "Tombol Voice", matcher: $engine.settings.chatgpt.unifiedVoiceButton)
+                PatternEditor(title: "Tanda Voice aktif", matcher: $engine.settings.chatgpt.unifiedActiveIndicator)
+                PatternEditor(title: "Tombol akhiri Voice", matcher: $engine.settings.chatgpt.unifiedEndButton)
+                PatternEditor(title: "Menu percakapan baru", matcher: $engine.settings.chatgpt.unifiedNewChatMenu)
                 HStack {
                     Text("Batas waktu buka/cari/verifikasi (dtk)")
                     TextField("", value: $engine.settings.chatgpt.launchTimeout, format: .number).frame(width: 50)

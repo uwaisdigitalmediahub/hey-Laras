@@ -79,7 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let model = AppModel.shared
             if let i = args.firstIndex(of: "--mock-chatgpt") {
                 _ = i
-                MockChatGPT.show()
+                MockChatGPT.show(unified: args.contains("--mock-unified"))
                 return
             }
             if let i = args.firstIndex(of: "--tour"), i + 1 < args.count {
@@ -95,7 +95,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             if let i = args.firstIndex(of: "--ax-selftest"), i + 2 < args.count {
                 model.engine.safeMode = true
-                SelfTests.runAX(bundleID: args[i + 1], output: URL(fileURLWithPath: args[i + 2]), deepLink: !args.contains("--no-deeplink"))
+                SelfTests.runAX(bundleID: args[i + 1], output: URL(fileURLWithPath: args[i + 2]), deepLink: !args.contains("--no-deeplink"),
+                                unifiedBehavior: args.contains("--unified"),
+                                selection: args.contains("--auto") ? .auto : .custom)
                 return
             }
             let safe = args.contains("--safe-mode")

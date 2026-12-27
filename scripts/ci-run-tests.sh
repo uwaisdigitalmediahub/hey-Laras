@@ -62,16 +62,28 @@ python3 -c "import json;d=json.load(open('$CI_DIR/ax-selftest.json'));print({k:v
 echo "-- dengan deep link (metode A, aplikasi tiruan menangani chatgpt://)"
 open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest-deeplink.json"
 python3 -c "import json;d=json.load(open('$CI_DIR/ax-selftest-deeplink.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
+pkill -f "MockChatGPT.app" || true
+sleep 1
+echo "-- tiruan ChatGPT baru (tanpa tombol Voice; Voice lewat Control+Shift+V)"
+open -n "$MOCK" --args --mock-chatgpt --mock-unified
+sleep 4
+open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest-unified.json" --unified
+python3 -c "import json;d=json.load(open('$CI_DIR/ax-selftest-unified.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
 cat "${TMPDIR:-/tmp}/mockchatgpt.log" > "$CI_DIR/mockchatgpt.log" 2>/dev/null || true
 pkill -f "MockChatGPT.app" || true
 
 echo "== 4b. Uji otomatisasi terhadap ChatGPT Desktop asli (belum login)"
-if [ -d /Applications/ChatGPT.app ]; then
+ls -d /Applications/ChatGPT*.app 2>/dev/null || echo "ChatGPT tidak terpasang di CI"
+echo "-- pilihan Otomatis (harus memilih ChatGPT baru)"
+open -W -n "$APP" --args --ax-selftest auto "$PWD/$CI_DIR/ax-chatgpt-auto.json" --auto
+python3 -c "import json;d=json.load(open('$CI_DIR/ax-chatgpt-auto.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
+pkill -f "/Applications/ChatGPT.app/" || true
+sleep 2
+echo "-- ChatGPT Classic"
+if [ -d "/Applications/ChatGPT Classic.app" ]; then
   open -W -n "$APP" --args --ax-selftest com.openai.chat "$PWD/$CI_DIR/ax-chatgpt.json"
   python3 -c "import json;d=json.load(open('$CI_DIR/ax-chatgpt.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
-  pkill -x ChatGPT || true
-else
-  echo "ChatGPT tidak terpasang di CI"
+  pkill -f "ChatGPT Classic.app" || true
 fi
 
 if [ "${FULL_TESTS:-false}" != "true" ]; then echo "== 5. (dilewati: uji wake word penuh hanya saat full_tests)"; echo "== selesai"; exit 0; fi

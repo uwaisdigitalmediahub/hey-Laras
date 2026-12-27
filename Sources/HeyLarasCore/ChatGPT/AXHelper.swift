@@ -89,7 +89,7 @@ public struct AXNode {
     }
 
     /// Menelusuri pohon UI secara terbatas (kedalaman dan jumlah simpul).
-    public func walk(maxDepth: Int = 30, maxNodes: Int = 6000, skipMenuBar: Bool = true, _ visit: (AXNode, Int) -> Bool) {
+    public func walk(maxDepth: Int = 60, maxNodes: Int = 6000, skipMenuBar: Bool = true, _ visit: (AXNode, Int) -> Bool) {
         var count = 0
         func go(_ n: AXNode, _ depth: Int) -> Bool {
             count += 1

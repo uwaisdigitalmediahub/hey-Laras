@@ -660,7 +660,8 @@ public final class LarasEngine: ObservableObject {
         r.append("Dikte macOS: \(WakeWordDetector.dictationEnabled.map { $0 ? "aktif" : "mati" } ?? "tidak terbaca")")
         r.append("Mikrofon aktif: \(isCapturing ? micName : "tidak")")
         r.append("Perangkat input: " + inputDevices.map { "\($0.name) [\($0.transport)]" }.joined(separator: "; "))
-        r.append("ChatGPT Desktop: \(chatgptInfo.installed ? "terpasang \(chatgptInfo.version) di \(chatgptInfo.path)" : "tidak ditemukan") berjalan=\(chatgptInfo.running)")
+        r.append("ChatGPT Desktop: \(chatgptInfo.installed ? "\(chatgptInfo.flavor.label) \(chatgptInfo.bundleID) \(chatgptInfo.version) di \(chatgptInfo.path)" : "tidak ditemukan; diperiksa: \(chatgptInfo.searched.joined(separator: ", "))") berjalan=\(chatgptInfo.running)")
+        if chatgptInfo.found.count > 1 { r.append("Aplikasi ChatGPT lain: \(chatgptInfo.found.dropFirst().joined(separator: "; "))") }
         r.append("Skema URL ChatGPT: \(chatgptInfo.urlSchemes.isEmpty ? "(tidak ada)" : chatgptInfo.urlSchemes.joined(separator: ", "))")
         r.append("Always On: \(power.isPreventingSleep), buka saat login: \(LoginItem.statusText)")
         r.append(String(format: "CPU: %.1f%%, RAM: %.0f MB", cpuPercent, memoryMB))

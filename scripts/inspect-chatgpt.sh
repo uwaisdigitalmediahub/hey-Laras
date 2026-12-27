@@ -41,8 +41,28 @@ echo "Aplikasi: $APP" >> "$REPORT"
     | grep -a -i -E "^(start|end|stop|exit) voice|voice mode|voicemode|skydive shortcut" | sort -u | head -80
 } >> "$REPORT" 2>&1
 # Pasang ke /Applications di mesin CI agar uji otomatisasi bisa membuka aplikasi ChatGPT sungguhan (tanpa login).
+# ChatGPT Classic dipasang dengan nama lain, seperti Mac yang sudah memakai ChatGPT baru.
 if [ "${CI:-}" = "true" ] && [ -n "$APP" ]; then
-  ditto "$APP" /Applications/ChatGPT.app && echo "ChatGPT dipasang di /Applications (CI)" >> "$REPORT"
+  ditto "$APP" "/Applications/ChatGPT Classic.app" && echo "ChatGPT Classic dipasang di /Applications (CI)" >> "$REPORT"
 fi
 hdiutil detach "$MNT" >/dev/null 2>&1 || true
+# Aplikasi ChatGPT baru (gabungan Chat, Work, Codex; bundle id com.openai.codex).
+if curl -fsSL -o "$WORK/New.dmg" https://persistent.oaistatic.com/codex-app-prod/Codex.dmg; then
+  M2="$WORK/mnt2"; mkdir -p "$M2"
+  hdiutil attach -nobrowse -readonly -mountpoint "$M2" "$WORK/New.dmg" >/dev/null
+  NEW=$(find "$M2" -maxdepth 1 -name "*.app" | head -1)
+  {
+    echo "== ChatGPT baru: $NEW"
+    for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion; do
+      printf "%s: " "$k"; /usr/libexec/PlistBuddy -c "Print $k" "$NEW/Contents/Info.plist" 2>/dev/null || echo "(tidak ada)"
+    done
+    /usr/libexec/PlistBuddy -c "Print CFBundleURLTypes" "$NEW/Contents/Info.plist" 2>/dev/null
+  } >> "$REPORT"
+  if [ "${CI:-}" = "true" ] && [ -n "$NEW" ]; then
+    ditto "$NEW" /Applications/ChatGPT.app && echo "ChatGPT baru dipasang di /Applications (CI)" >> "$REPORT"
+  fi
+  hdiutil detach "$M2" >/dev/null 2>&1 || true
+else
+  echo "Unduhan ChatGPT baru gagal" >> "$REPORT"
+fi
 cat "$REPORT" | head -250
