@@ -70,7 +70,7 @@ struct WakeWordView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if !engine.activeLocale.isEmpty {
-                    Text("Sedang dipakai: \(engine.activeLocale). Pengenal bahasa Inggris (en-ID / en-US) juga mengenali \"Hey Laras\" dengan baik.")
+                    Text("Sedang dipakai: \(engine.activeLocale). Pengenal bahasa Inggris (en-US / en-ID) juga mengenali \"Hey Laras\" dengan baik.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Text("Untuk mengenali Bahasa Indonesia secara lokal, unduh bahasa dikte Indonesia di Pengaturan Sistem > Keyboard > Dikte (bila tersedia di versi macOS Anda).")

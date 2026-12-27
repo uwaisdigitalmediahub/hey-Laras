@@ -227,7 +227,7 @@ public final class LarasEngine: ObservableObject {
         let wanted = settings.recognitionLocale
         if WakeWordDetector.status(localeID: wanted).onDevice || !settings.autoLocaleFallback { activeLocale = wanted; return wanted }
         let local = WakeWordDetector.onDeviceLocales()
-        for c in ["id-ID", "en-ID", "en-US", "en-GB", "ms-MY"] where local.contains(c) {
+        for c in ["id-ID", "en-US", "en-ID", "en-GB", "ms-MY"] where local.contains(c) {
             if activeLocale != c { LarasLog.shared.warn("wake", "Bahasa \(wanted) tidak tersedia lokal; memakai \(c)") }
             activeLocale = c
             return c

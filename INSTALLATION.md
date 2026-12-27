@@ -48,4 +48,4 @@ brew install xcodegen && xcodegen generate && open HeyLaras.xcodeproj
 ```
 
 ## Menghapus
-Keluar dari Hey Laras (menu bar > Keluar), hapus dari Applications. Data lokal ada di `~/Library/Application Support/Hey Laras/`, pengaturan di `~/Library/Preferences/id.uwais.heylaras.plist`, kunci API di Keychain (layanan `id.uwais.heylaras`). Tombol *Hapus seluruh data lokal* di halaman Diagnostik menghapus semuanya sekaligus.
+Keluar dari Hey Laras (menu bar > Keluar), hapus dari Applications. Data lokal ada di `~/Library/Application Support/Hey Laras/`, pengaturan di `~/Library/Preferences/id.uwais.heylaras.plist`, kunci API di Keychain (layanan `id.uwais.heylaras`). Mulai v1.1, tombol *Hapus seluruh data lokal* di halaman Diagnostik menghapus semuanya sekaligus.

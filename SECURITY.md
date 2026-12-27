@@ -11,7 +11,7 @@
 - **Tidak melemahkan macOS.** Tidak mematikan Gatekeeper atau SIP, tidak menyimpan password Mac, tidak melewati layar kunci. Saat Mac terkunci, permintaan disimpan sementara dan dijalankan setelah Anda membuka kunci; tindakan sensitif tidak dijalankan saat terkunci.
 - **Konfirmasi tindakan sensitif.** Perintah terminal, AppleScript, menutup aplikasi, Shortcut yang belum tepercaya, dan perintah yang menyebut mengirim pesan/email, membayar, menghapus, atau membagikan data selalu meminta konfirmasi.
 - **API berbayar butuh izin.** Provider berbayar tidak dipakai sampai Anda menyimpan kunci dan mencentang persetujuan pemakaian.
-- **Hapus semua data.** Diagnostik > *Hapus seluruh data lokal* menghapus database, pengaturan, log, dan kunci Keychain milik Hey Laras.
+- **Hapus semua data.** Diagnostik > *Hapus seluruh data lokal* (mulai v1.1) menghapus database, pengaturan, log, dan kunci Keychain milik Hey Laras.
 
 ## Tanda tangan kode
 Rilis GitHub ditandatangani **ad-hoc** (tanpa sertifikat Apple Developer) dan **tidak dinotarisasi**. Akibatnya macOS menampilkan peringatan saat pertama dibuka, dan izin Aksesibilitas bisa perlu diberikan ulang setelah update. Untuk distribusi luas, tanda tangani dengan Developer ID dan notarisasi (`codesign --options runtime` + `notarytool`).
