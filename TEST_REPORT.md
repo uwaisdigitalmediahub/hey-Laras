@@ -7,10 +7,17 @@ Laporan ini jujur: yang tertulis "lulus" benar-benar dijalankan. Yang belum bisa
 - Mesin CI tidak punya mikrofon fisik, speaker, layar fisik, atau akun ChatGPT. Izin Mikrofon, Pengenalan Ucapan, dan Aksesibilitas diberikan ke aplikasi uji dengan mengubah database TCC **di mesin virtual CI sekali pakai** (`scripts/ci-grant-tcc.sh`), lalu Dikte macOS dinyalakan. Ini tidak dilakukan di Mac pengguna.
 - **Belum diuji di Mac mini M4 milik pengguna**, dengan mikrofon webcam USB sungguhan, atau dengan akun ChatGPT yang login.
 
+## Hasil v1.1.0 (run CI #13, 27 Desember 2026)
+- **Unit test:** 57 lulus, termasuk klien AI dengan server tiruan (format permintaan DeepSeek/OpenAI-compatible, Gemini `generateContent` + `systemInstruction` + pemakaian token, Ollama tanpa kunci, OpenClaw dengan header agent dan sesi `user`, penolakan API berbayar tanpa persetujuan, pesan error HTTP yang terbaca), database lokal (memori, skill, riwayat, statistik, workflow, hapus semua), impor/ekspor JSON & Markdown, parser workflow, kebijakan konfirmasi, petunjuk konfigurasi OpenClaw (JSON5).
+- **Tur layar:** 16 halaman + mode gelap tanpa crash.
+- **Otomatisasi ChatGPT (aplikasi tiruan):** tombol Voice 1,81 dtk, deep link 0,88 dtk, tanpa percakapan ganda; ChatGPT asli belum login → gagal dengan alasan jujur.
+- **Standby, jendela tertutup:** 0,9% CPU, 28 MB RAM.
+- **Belum diuji:** panggilan ke Gemini/DeepSeek/OpenAI dengan API key sungguhan, Ollama dan OpenClaw di Mac pengguna, percakapan suara internal dengan mikrofon dan speaker sungguhan, pengingat/Notes/Shortcuts (butuh izin di Mac pengguna).
+
 ## Hasil v1.0.0 (run CI #7 dan #8, 27 Desember 2026)
 
 ### Unit test
-41 test (`swift test`) lulus: pencocok wake word (variasi ejaan, penolakan kalimat biasa, custom wake word, sensitivitas), VAD, penyangga cincin, state machine, pengurai perintah Indonesia/Inggris, pintasan keyboard, penggabungan pengaturan lama, pola label tombol, penyamaran API key di log.
+41 test (`swift test`) lulus pada v1.0.0: pencocok wake word (variasi ejaan, penolakan kalimat biasa, custom wake word, sensitivitas), VAD, penyangga cincin, state machine, pengurai perintah Indonesia/Inggris, pintasan keyboard, penggabungan pengaturan lama, pola label tombol, penyamaran API key di log.
 
 ### Build
 - `scripts/build-app.sh`: `Hey Laras.app` arm64, ditandatangani ad-hoc. ✅
