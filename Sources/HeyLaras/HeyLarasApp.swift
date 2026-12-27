@@ -87,6 +87,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if !model.engine.settings.onboardingDone || args.contains("--show-dashboard") {
                 model.showWindow(page: .dashboard)
             }
+            // Uji CI: tulis laporan diagnostik setelah N detik.
+            if let i = args.firstIndex(of: "--report-after"), i + 2 < args.count, let secs = Double(args[i + 1]) {
+                let out = URL(fileURLWithPath: args[i + 2])
+                DispatchQueue.main.asyncAfter(deadline: .now() + secs) {
+                    MainActor.assumeIsolated {
+                        try? model.engine.diagnosticsReport().write(to: out, atomically: true, encoding: .utf8)
+                    }
+                }
+            }
         }
     }
 

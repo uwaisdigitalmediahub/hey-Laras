@@ -174,7 +174,7 @@ struct VoiceVisualizer: View {
     let level: Float
     let threshold: Float
     let active: Bool
-    var bars = 28
+    var bars = 22
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !active)) { tl in

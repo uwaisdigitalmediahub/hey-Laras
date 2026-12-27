@@ -154,7 +154,8 @@ public final class LarasEngine: ObservableObject {
                  steps: ["Buka Pengaturan Sistem > Privasi & Keamanan > Pengenalan Ucapan, lalu nyalakan Hey Laras."])
             return
         }
-        detector.config = WakeWordDetector.Config(localeID: settings.recognitionLocale, matcher: settings.matcher,
+        let locale = effectiveLocale()
+        detector.config = WakeWordDetector.Config(localeID: locale, matcher: settings.matcher,
                                                   cooldownSeconds: settings.cooldownSeconds, commandGraceMs: settings.commandGraceMs)
         do {
             try detector.prepare()
@@ -179,6 +180,23 @@ public final class LarasEngine: ObservableObject {
         lastError = nil
         lastFailureSteps = []
         setState(.standby)
+    }
+
+    @Published public private(set) var activeLocale: String = ""
+
+    /// Bahasa pengenalan yang benar-benar dipakai. Bila bahasa pilihan tidak tersedia secara lokal
+    /// dan "pilih otomatis" aktif, dipakai bahasa lokal lain (id-ID, en-ID, en-US). Tidak pernah memakai server.
+    public func effectiveLocale() -> String {
+        let wanted = settings.recognitionLocale
+        if WakeWordDetector.status(localeID: wanted).onDevice || !settings.autoLocaleFallback { activeLocale = wanted; return wanted }
+        let local = WakeWordDetector.onDeviceLocales()
+        for c in ["id-ID", "en-ID", "en-US", "en-GB", "ms-MY"] where local.contains(c) {
+            if activeLocale != c { LarasLog.shared.warn("wake", "Bahasa \(wanted) tidak tersedia lokal; memakai \(c)") }
+            activeLocale = c
+            return c
+        }
+        activeLocale = local.first ?? wanted
+        return activeLocale
     }
 
     /// Melepas mikrofon sepenuhnya (dipakai saat ChatGPT Voice aktif, agar tidak rebutan mikrofon).
@@ -486,9 +504,10 @@ public final class LarasEngine: ObservableObject {
             registerHotKeys()
         }
         // Perubahan wake word berlaku langsung.
-        detector.config = WakeWordDetector.Config(localeID: settings.recognitionLocale, matcher: settings.matcher,
+        detector.config = WakeWordDetector.Config(localeID: activeLocale.isEmpty ? settings.recognitionLocale : activeLocale, matcher: settings.matcher,
                                                   cooldownSeconds: settings.cooldownSeconds, commandGraceMs: settings.commandGraceMs)
-        let needsRestart = old.inputDeviceUID != settings.inputDeviceUID || old.voiceProcessing != settings.voiceProcessing || old.recognitionLocale != settings.recognitionLocale
+        let needsRestart = old.inputDeviceUID != settings.inputDeviceUID || old.voiceProcessing != settings.voiceProcessing
+            || old.recognitionLocale != settings.recognitionLocale || old.autoLocaleFallback != settings.autoLocaleFallback
         if needsRestart && wantListening && (isCapturing || state.isError) {
             scheduleRestart(after: 0.3, reason: "pengaturan mikrofon berubah")
         }
@@ -556,7 +575,7 @@ public final class LarasEngine: ObservableObject {
         r.append("Status: \(state.title)")
         r.append("Izin mikrofon: \(Permissions.microphone.rawValue), pengenalan ucapan: \(Permissions.speech.rawValue), aksesibilitas: \(Permissions.accessibility.rawValue)")
         let st = WakeWordDetector.status(localeID: settings.recognitionLocale)
-        r.append("Pengenal ucapan \(st.localeID): tersedia=\(st.available), lokal=\(st.onDevice)")
+        r.append("Pengenal ucapan \(st.localeID): tersedia=\(st.available), lokal=\(st.onDevice); dipakai: \(activeLocale.isEmpty ? "-" : activeLocale)")
         r.append("Bahasa lokal tersedia: \(WakeWordDetector.onDeviceLocales().joined(separator: ", "))")
         r.append("Mikrofon aktif: \(isCapturing ? micName : "tidak")")
         r.append("Perangkat input: " + inputDevices.map { "\($0.name) [\($0.transport)]" }.joined(separator: "; "))

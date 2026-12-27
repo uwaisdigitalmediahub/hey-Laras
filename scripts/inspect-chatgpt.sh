@@ -2,6 +2,7 @@
 # Memeriksa aplikasi ChatGPT untuk macOS versi publik terbaru (unduhan resmi OpenAI):
 # skema URL, App Intents, dukungan AppleScript, dan label tombol Voice di bundle.
 set -uo pipefail
+export LC_ALL=C
 OUT="$1"; mkdir -p "$OUT"; REPORT="$OUT/chatgpt-inspect.txt"
 WORK=$(mktemp -d)
 echo "Waktu: $(date -u)" > "$REPORT"
@@ -29,9 +30,19 @@ echo "Aplikasi: $APP" >> "$REPORT"
   echo "== sdef (AppleScript)"
   find "$APP" -name "*.sdef" 2>/dev/null | head
   echo "== String terkait voice di bundle"
-  find "$APP" \( -name "*.strings" -o -name "*.xcstrings" -o -name "*.loctable" \) 2>/dev/null | head -20
+  find "$APP" \( -name "*.strings" -o -name "*.xcstrings" -o -name "*.loctable" \) 2>/dev/null | grep -v "ChatGPTPets" | head -20
   (strings -n 6 "$APP/Contents/MacOS/"* 2>/dev/null; find "$APP" \( -name "*.strings" -o -name "*.xcstrings" \) -path "*en*" -exec cat {} + 2>/dev/null) \
-    | grep -i -E "voice mode|start voice|end voice|voice conversation|dictat|skydive|keyboard shortcut" | sort -u | head -150
+    | grep -a -i -E "voice mode|start voice|end voice|voice conversation|dictat|skydive|keyboard shortcut" | sort -u | head -150
+  echo "== Rute URL chatgpt:// di biner"
+  find "$APP/Contents" -type f \( -perm -u+x -o -name "*.dylib" \) 2>/dev/null | while read f; do strings -n 8 "$f" 2>/dev/null; done \
+    | grep -a -o -E "chatgpt://[A-Za-z0-9_./?=&%-]+" | sort -u | head -60
+  echo "== Kata kunci voice di framework"
+  find "$APP/Contents/Frameworks" -type f -perm -u+x 2>/dev/null | head -40 | while read f; do strings -n 6 "$f" 2>/dev/null; done \
+    | grep -a -i -E "^(start|end|stop|exit) voice|voice mode|voicemode|skydive shortcut" | sort -u | head -80
 } >> "$REPORT" 2>&1
+# Pasang ke /Applications di mesin CI agar uji otomatisasi bisa membuka aplikasi ChatGPT sungguhan (tanpa login).
+if [ "${CI:-}" = "true" ] && [ -n "$APP" ]; then
+  ditto "$APP" /Applications/ChatGPT.app && echo "ChatGPT dipasang di /Applications (CI)" >> "$REPORT"
+fi
 hdiutil detach "$MNT" >/dev/null 2>&1 || true
 cat "$REPORT" | head -250

@@ -159,8 +159,11 @@ public final class WakeWordDetector {
         }
     }
 
+    public private(set) var lastSessionProblem = ""
+
     private func startSession() {
-        guard let recognizer, recognizer.isAvailable else { return }
+        guard let recognizer else { lastSessionProblem = "recognizer nil"; return }
+        if !recognizer.isAvailable { lastSessionProblem = "recognizer tidak tersedia (isAvailable=false)" }
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.requiresOnDeviceRecognition = true
         req.shouldReportPartialResults = true
@@ -299,9 +302,10 @@ public final class WakeWordDetector {
         }
         // sunyi di awal agar lantai kebisingan terbentuk
         for _ in 0..<10 { push(WakeWordDetector.silence(frames: 1600)) }
-        while true {
+        while file.framePosition < file.length {
             guard let inBuf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: chunk) else { break }
-            try file.read(into: inBuf, frameCount: chunk)
+            let remaining = AVAudioFrameCount(file.length - file.framePosition)
+            try file.read(into: inBuf, frameCount: min(chunk, remaining))
             if inBuf.frameLength == 0 { break }
             guard let out = AVAudioPCMBuffer(pcmFormat: AudioCapture.targetFormat, frameCapacity: 2000) else { break }
             var given = false

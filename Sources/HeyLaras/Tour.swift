@@ -68,7 +68,7 @@ enum SelfTests {
                 result["authRequest"] = granted.map { "\($0)" } ?? "timeout"
             }
             result["speechPermission"] = Permissions.speech.rawValue
-            let locales = ProcessInfo.processInfo.environment["LARAS_TEST_LOCALES"]?.split(separator: ",").map(String.init) ?? ["en-US", "id-ID"]
+            let locales = ProcessInfo.processInfo.environment["LARAS_TEST_LOCALES"]?.split(separator: ",").map(String.init) ?? ["en-US", "en-ID", "id-ID"]
             result["onDeviceLocales"] = WakeWordDetector.onDeviceLocales()
             let files = ((try? FileManager.default.contentsOfDirectory(at: audioDir, includingPropertiesForKeys: nil)) ?? [])
                 .filter { ["aiff", "wav", "m4a", "caf"].contains($0.pathExtension.lowercased()) }
@@ -116,6 +116,8 @@ enum SelfTests {
                         row["error"] = error.localizedDescription
                     }
                     det.pause()
+                    row["sessions"] = det.sessionsStarted
+                    if !det.lastSessionProblem.isEmpty { row["problem"] = det.lastSessionProblem }
                     let detected = wake != nil
                     row["detected"] = detected
                     row["transcript"] = transcript
@@ -135,6 +137,7 @@ enum SelfTests {
                 perLocale.append(entry)
             }
             result["locales"] = perLocale
+            result["log"] = LarasLog.shared.exportText()
             writeJSON(result, to: output)
             NSApp.terminate(nil)
         }

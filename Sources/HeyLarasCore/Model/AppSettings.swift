@@ -9,6 +9,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var wakeAliases: [String] = []
     public var sensitivity: Double = 0.5
     public var recognitionLocale: String = "id-ID"
+    /// Bila bahasa pilihan tidak tersedia lokal, pakai bahasa lokal lain (tetap tanpa server).
+    public var autoLocaleFallback: Bool = true
     public var cooldownSeconds: Double = 4
     public var commandGraceMs: Double = 800
     public var calibratedNoiseFloorDB: Double = 0 // 0 = belum dikalibrasi

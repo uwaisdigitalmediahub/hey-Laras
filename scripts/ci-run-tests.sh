@@ -19,7 +19,7 @@ else
 fi
 
 echo "== 2. Jalankan normal (mendengarkan) 25 detik"
-open -n "$APP"
+open -n "$APP" --args --report-after 22 "$PWD/$CI_DIR/listening-report.txt"
 sleep 25
 PID=$(pgrep -n HeyLaras || true)
 if [ -n "$PID" ]; then
@@ -49,6 +49,15 @@ open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_D
 cat "$CI_DIR/ax-selftest.json" || echo "ax-selftest tidak menghasilkan file"
 cat "${TMPDIR:-/tmp}/mockchatgpt.log" > "$CI_DIR/mockchatgpt.log" 2>/dev/null || true
 pkill -f "MockChatGPT.app" || true
+
+echo "== 4b. Uji otomatisasi terhadap ChatGPT Desktop asli (belum login)"
+if [ -d /Applications/ChatGPT.app ]; then
+  open -W -n "$APP" --args --ax-selftest com.openai.chat "$PWD/$CI_DIR/ax-chatgpt.json"
+  python3 -c "import json;d=json.load(open('$CI_DIR/ax-chatgpt.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
+  pkill -x ChatGPT || true
+else
+  echo "ChatGPT tidak terpasang di CI"
+fi
 
 echo "== 5. Uji wake word dengan audio sintetis"
 scripts/generate-test-audio.sh build/test-audio > "$CI_DIR/test-audio.txt" 2>&1

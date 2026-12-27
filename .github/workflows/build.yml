@@ -56,15 +56,15 @@ jobs:
         continue-on-error: true
         run: scripts/ci-grant-tcc.sh "build/Hey Laras.app" 2>&1 | tee ci/tcc.txt
 
-      - name: Runtime tests
-        continue-on-error: true
-        timeout-minutes: 20
-        run: scripts/ci-run-tests.sh 2>&1 | tee ci/runtime-tests.txt
-
       - name: Inspect ChatGPT for macOS (public download)
         continue-on-error: true
         timeout-minutes: 8
         run: scripts/inspect-chatgpt.sh ci 2>&1 | tail -80
+
+      - name: Runtime tests
+        continue-on-error: true
+        timeout-minutes: 20
+        run: scripts/ci-run-tests.sh 2>&1 | tee ci/runtime-tests.txt
 
       - name: Package DMG
         run: |

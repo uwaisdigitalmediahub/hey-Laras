@@ -63,6 +63,13 @@ struct WakeWordView: View {
                 let st = WakeWordDetector.status(localeID: engine.settings.recognitionLocale)
                 Label(st.message, systemImage: st.onDevice ? "checkmark.seal" : "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(st.onDevice ? .green : .orange)
+                Toggle("Pilih bahasa lokal lain secara otomatis bila bahasa ini belum tersedia", isOn: $engine.settings.autoLocaleFallback)
+                if !engine.activeLocale.isEmpty {
+                    Text("Sedang dipakai: \(engine.activeLocale). Pengenal bahasa Inggris (en-ID / en-US) juga mengenali \"Hey Laras\" dengan baik.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Text("Untuk mengenali Bahasa Indonesia secara lokal, unduh bahasa dikte Indonesia di Pengaturan Sistem > Keyboard > Dikte (bila tersedia di versi macOS Anda).")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
 
             Card("Ejaan alternatif", symbol: "character.cursor.ibeam") {

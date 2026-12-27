@@ -25,7 +25,7 @@ struct DashboardView: View {
                     }
                     Spacer()
                     VoiceVisualizer(level: engine.micLevel, threshold: engine.vadThreshold, active: engine.isCapturing || engine.state == .conversationActive)
-                        .frame(width: 220)
+                        .frame(width: 190).clipped()
                 }
                 if let err = engine.lastError, engine.state.isError {
                     VStack(alignment: .leading, spacing: 4) {
@@ -65,7 +65,7 @@ struct DashboardView: View {
                             color: engine.chatgptInfo.installed ? .primary : .orange)
                     StatRow(label: "Provider aktif", value: engine.settings.activeProvider.label)
                     StatRow(label: "Wake word", value: engine.settings.wakePhrases.map { $0 == .custom ? (engine.settings.customWakeWord.isEmpty ? "Custom" : engine.settings.customWakeWord) : $0.label }.joined(separator: ", "))
-                    StatRow(label: "Pengenalan lokal", value: engine.settings.recognitionLocale)
+                    StatRow(label: "Pengenalan lokal", value: engine.activeLocale.isEmpty ? engine.settings.recognitionLocale : engine.activeLocale)
                     StatRow(label: "Always On", value: engine.settings.alwaysOn ? "Aktif (Mac tidak tidur)" : "Mati")
                     StatRow(label: "Mac", value: engine.isLocked ? "Terkunci" : (engine.screensAsleep ? "Layar mati" : "Terbuka"))
                     if let l = engine.lastLatency {
