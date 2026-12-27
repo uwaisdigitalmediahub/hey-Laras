@@ -3,6 +3,13 @@
 Laporan ini jujur: yang tertulis "lulus" benar-benar dijalankan. Yang belum bisa diuji ditandai jelas.
 
 
+
+## v1.1.2 (27 Desember 2026, GitHub Actions macos-15, run 24)
+- 64 uji unit lolos, termasuk uji baru: kebisingan tetap -40 dBFS tidak lagi membuat status bicara macet, ucapan sesudahnya tetap terdeteksi; "Heylaras" tersambung dikenali.
+- Uji wake word dengan 45 rekaman positif dan 30 negatif (suara sintetis): en-US + model khusus 38/45 terdeteksi, 0/30 salah aktif, median 1,26 dtk (sama dengan v1.0). en-US tanpa model 33/45 (sebelumnya 31/45). en-ID 34/45. id-ID tidak tersedia lokal di Mac virtual.
+- Tiruan ChatGPT baru: Voice lewat Control+Shift+V terverifikasi. Standby: 0,0–0,2% CPU.
+- Belum diuji: ruangan bising sungguhan, mikrofon webcam 1200W Camera, dan Mac mini pengguna.
+
 ## v1.1.1 (27 Desember 2026, GitHub Actions macos-15, run 20)
 - 61 uji unit lolos (4 baru untuk pemilihan aplikasi ChatGPT).
 - Mac virtual dipasangi ChatGPT baru 26.1218.51550 (`com.openai.codex`, /Applications/ChatGPT.app) dan ChatGPT Classic 1.2026.183 (`com.openai.chat`). Pilihan Otomatis memilih ChatGPT baru: lulus.
