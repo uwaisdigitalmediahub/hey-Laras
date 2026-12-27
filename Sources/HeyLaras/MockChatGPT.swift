@@ -39,7 +39,7 @@ enum MockChatGPT {
 
 final class MockTarget: NSObject {
     static let shared = MockTarget()
-    @objc func newChat() { MockChatGPT.log("NEW_CHAT") }
+    @objc func newChat() { MainActor.assumeIsolated { MockChatGPT.log("NEW_CHAT") } }
 }
 
 struct MockChatGPTView: View {
