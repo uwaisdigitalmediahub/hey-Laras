@@ -1,0 +1,813 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01CF073277D5B3B7F4564693 /* HeyLarasApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD5BF37C18D1910A1B90514 /* HeyLarasApp.swift */; };
+		0465292E12C785889798C47A /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6DDAA5D41CBB6610560F36C /* AppSettings.swift */; };
+		12D240D7110B2F9FE56CB7D0 /* AIProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 710F2369A885DAEF663C473F /* AIProviders.swift */; };
+		13148D3D537B5F456271B02A /* WakeLanguageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C69795984E76022CDF4BFDF /* WakeLanguageModel.swift */; };
+		1DE9937CC54D563D6D45E869 /* SQLiteDB.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3788B982EE5200589F650C3 /* SQLiteDB.swift */; };
+		22D387C337DE34AC0CAC809B /* MockChatGPT.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207136D468F800A193A5016F /* MockChatGPT.swift */; };
+		243BC90C563891BCC77A3A4E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222EF56FF8BBB97FD15D5FF0 /* RootView.swift */; };
+		2E931C1094577D0B51DE9412 /* CommandParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 637352BB09D145B043FF0C1D /* CommandParser.swift */; };
+		37904E308E18F22EFC523D1B /* WakeWordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC30E5F2286BDB6EFF8861B /* WakeWordTests.swift */; };
+		4C06B08FB8A3E49A9A0E460C /* HeyLarasCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7F4047CA9DFBA30ADA532A3D /* HeyLarasCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		59C6806659B763336CA90A78 /* Automation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90BC6CED3876153D59F44C8 /* Automation.swift */; };
+		5B9288C7E3670A44779FA5D5 /* HeyLarasCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7F4047CA9DFBA30ADA532A3D /* HeyLarasCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		5C30FCE3E03FBD35F9F615F4 /* OpenClaw.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB1EE976A08E7A53B9B97C2C /* OpenClaw.swift */; };
+		5E43885AA36B38167F3DB0E8 /* AXHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8358F46956837D8C8A0062C4 /* AXHelper.swift */; };
+		5E99BC1FEA464D9AA4CBD1E7 /* AudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31EE6FE53A89C6D3D389A27D /* AudioCapture.swift */; };
+		7255441BE7FB6D29D945262D /* LarasStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19117648EF5143DC3E21434A /* LarasStore.swift */; };
+		801B36887568FB3A01927062 /* ManagerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45CEF1A5EC369F4F41A746BB /* ManagerViews.swift */; };
+		835A0E05C274171324D56AAF /* VoiceActivityDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256BF693866ECEAC4CE1F442 /* VoiceActivityDetector.swift */; };
+		8400CAA503828E48CC63AF3D /* LarasEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D0FCF143FBD46DA3BBF555 /* LarasEngine.swift */; };
+		8CC0FE0B4158345FF87201EC /* AssistantTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CE1768875A9DA9906D51A7 /* AssistantTests.swift */; };
+		8F5C664F0D6A87E121142DCA /* SpeechListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE477EC61D314390C4A8360 /* SpeechListener.swift */; };
+		91C69111239CBD63BAF664AF /* LarasLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39075C6D40C63EB691426A47 /* LarasLog.swift */; };
+		9312329536A38D519E367C0C /* CommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5D140E50DABCCB7CFDDA1B /* CommandTests.swift */; };
+		93A09301E3DD34D949FD3E33 /* SystemServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7605F0766764AF36295FC988 /* SystemServices.swift */; };
+		976CD802A44B65048080E342 /* AIViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4B20DC48FA4C1523276C725 /* AIViews.swift */; };
+		97C94C7D66E3ECD530E2DCC3 /* KeyShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA37E541DAD1AD2251B496D9 /* KeyShortcut.swift */; };
+		982DD6D692F89C62D34D6974 /* MicrophoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5778E6AA8F2D922ED957B6E /* MicrophoneView.swift */; };
+		9D41B4580F0BDDCDF5D35F9B /* LarasAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17659454100A758BC4E85CF /* LarasAssistant.swift */; };
+		ACAF96E2C4CF667F7EAD640C /* WakeWordMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35DFDFB83BDC661ACC36C1F3 /* WakeWordMatcher.swift */; };
+		AF579AAF9ADEB9B70B98F3D8 /* SystemViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99B19621EC9C5D33791B185 /* SystemViews.swift */; };
+		B22888A41889C9418EFB6454 /* AudioDevices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5257A50E29305E1609EDA289 /* AudioDevices.swift */; };
+		BC8D18DCBDF2ADF6A34803A4 /* LarasState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B1E064F54AAC1D505DD763 /* LarasState.swift */; };
+		BC9AECCAF9D7C5E7DC0A4F9B /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE740AF557F405C18F7422C /* Keychain.swift */; };
+		C10362DAD7907E8A3B9B5F3C /* WakeWordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 947192126BD79C2274B2D30F /* WakeWordView.swift */; };
+		CAC098B04B145A02AC04EC59 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4C259E7ABC002DF66750D11 /* MenuBarContent.swift */; };
+		CE90C75625A199575696CB4F /* ChatGPTView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD499157245ECBF911E50164 /* ChatGPTView.swift */; };
+		D1E460187D27D05F95151735 /* Tour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0344D5BDE9320E261FFC4526 /* Tour.swift */; };
+		DEF79B50516171B0741947F5 /* WakeWordDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A93F36EDAA277D6C2F69D4D /* WakeWordDetector.swift */; };
+		EF2A20B911D43C44A88440EA /* HeyLarasCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7F4047CA9DFBA30ADA532A3D /* HeyLarasCore.framework */; };
+		F29DB58B2C068667C471AD7C /* HeyLarasCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7F4047CA9DFBA30ADA532A3D /* HeyLarasCore.framework */; };
+		F88D8DD3ECAF026D5E4AD8D6 /* ChatGPTController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06351D241610CB1641303F51 /* ChatGPTController.swift */; };
+		FBEE22C85147C86915986758 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5A0F5E611BBDBA235B0943B /* DashboardView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B2DCE92A0944B58D0227D0F8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8C9FF2590EB6FE0DA98EC8E3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0FE6565E312AEED822490CF3;
+			remoteInfo = HeyLarasCore;
+		};
+		E7A45967E4C287D5BE797E88 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8C9FF2590EB6FE0DA98EC8E3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0FE6565E312AEED822490CF3;
+			remoteInfo = HeyLarasCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9BCA1F2E9422B5B93F8C4FB4 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				4C06B08FB8A3E49A9A0E460C /* HeyLarasCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DD7383AF31752B5B8ED85FE9 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				5B9288C7E3670A44779FA5D5 /* HeyLarasCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0344D5BDE9320E261FFC4526 /* Tour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tour.swift; sourceTree = "<group>"; };
+		06351D241610CB1641303F51 /* ChatGPTController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTController.swift; sourceTree = "<group>"; };
+		19117648EF5143DC3E21434A /* LarasStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LarasStore.swift; sourceTree = "<group>"; };
+		1A93F36EDAA277D6C2F69D4D /* WakeWordDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWordDetector.swift; sourceTree = "<group>"; };
+		207136D468F800A193A5016F /* MockChatGPT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockChatGPT.swift; sourceTree = "<group>"; };
+		20B1E064F54AAC1D505DD763 /* LarasState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LarasState.swift; sourceTree = "<group>"; };
+		222EF56FF8BBB97FD15D5FF0 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		256BF693866ECEAC4CE1F442 /* VoiceActivityDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceActivityDetector.swift; sourceTree = "<group>"; };
+		2F57D8CF7DC7162E09EDC498 /* HeyLaras.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HeyLaras.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		31EE6FE53A89C6D3D389A27D /* AudioCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCapture.swift; sourceTree = "<group>"; };
+		34D0FCF143FBD46DA3BBF555 /* LarasEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LarasEngine.swift; sourceTree = "<group>"; };
+		35DFDFB83BDC661ACC36C1F3 /* WakeWordMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWordMatcher.swift; sourceTree = "<group>"; };
+		39075C6D40C63EB691426A47 /* LarasLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LarasLog.swift; sourceTree = "<group>"; };
+		3CD5BF37C18D1910A1B90514 /* HeyLarasApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeyLarasApp.swift; sourceTree = "<group>"; };
+		45CEF1A5EC369F4F41A746BB /* ManagerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerViews.swift; sourceTree = "<group>"; };
+		4AE740AF557F405C18F7422C /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		4C69795984E76022CDF4BFDF /* WakeLanguageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeLanguageModel.swift; sourceTree = "<group>"; };
+		5257A50E29305E1609EDA289 /* AudioDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDevices.swift; sourceTree = "<group>"; };
+		5F5D140E50DABCCB7CFDDA1B /* CommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandTests.swift; sourceTree = "<group>"; };
+		637352BB09D145B043FF0C1D /* CommandParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandParser.swift; sourceTree = "<group>"; };
+		710F2369A885DAEF663C473F /* AIProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIProviders.swift; sourceTree = "<group>"; };
+		7605F0766764AF36295FC988 /* SystemServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemServices.swift; sourceTree = "<group>"; };
+		7F4047CA9DFBA30ADA532A3D /* HeyLarasCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HeyLarasCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		8358F46956837D8C8A0062C4 /* AXHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AXHelper.swift; sourceTree = "<group>"; };
+		947192126BD79C2274B2D30F /* WakeWordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWordView.swift; sourceTree = "<group>"; };
+		9CC30E5F2286BDB6EFF8861B /* WakeWordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeWordTests.swift; sourceTree = "<group>"; };
+		AA37E541DAD1AD2251B496D9 /* KeyShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyShortcut.swift; sourceTree = "<group>"; };
+		ACE477EC61D314390C4A8360 /* SpeechListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechListener.swift; sourceTree = "<group>"; };
+		AD499157245ECBF911E50164 /* ChatGPTView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTView.swift; sourceTree = "<group>"; };
+		B16DDFAC1FBDB9BB1323751A /* HeyLarasCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HeyLarasCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B5A0F5E611BBDBA235B0943B /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		C4C259E7ABC002DF66750D11 /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
+		C5778E6AA8F2D922ED957B6E /* MicrophoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneView.swift; sourceTree = "<group>"; };
+		D17659454100A758BC4E85CF /* LarasAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LarasAssistant.swift; sourceTree = "<group>"; };
+		D4B20DC48FA4C1523276C725 /* AIViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIViews.swift; sourceTree = "<group>"; };
+		D99B19621EC9C5D33791B185 /* SystemViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemViews.swift; sourceTree = "<group>"; };
+		E4CE1768875A9DA9906D51A7 /* AssistantTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantTests.swift; sourceTree = "<group>"; };
+		E6DDAA5D41CBB6610560F36C /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		E90BC6CED3876153D59F44C8 /* Automation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Automation.swift; sourceTree = "<group>"; };
+		EB1EE976A08E7A53B9B97C2C /* OpenClaw.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenClaw.swift; sourceTree = "<group>"; };
+		F3788B982EE5200589F650C3 /* SQLiteDB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteDB.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		36CA2FBA384E20630BB27EC0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F29DB58B2C068667C471AD7C /* HeyLarasCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		92D56CE23CDF28095A21D912 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF2A20B911D43C44A88440EA /* HeyLarasCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		08CF297DEA5CC10E9CF7333D /* WakeWord */ = {
+			isa = PBXGroup;
+			children = (
+				256BF693866ECEAC4CE1F442 /* VoiceActivityDetector.swift */,
+				4C69795984E76022CDF4BFDF /* WakeLanguageModel.swift */,
+				1A93F36EDAA277D6C2F69D4D /* WakeWordDetector.swift */,
+				35DFDFB83BDC661ACC36C1F3 /* WakeWordMatcher.swift */,
+			);
+			path = WakeWord;
+			sourceTree = "<group>";
+		};
+		167F678C6D9D206B64C6654F /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				710F2369A885DAEF663C473F /* AIProviders.swift */,
+			);
+			path = AI;
+			sourceTree = "<group>";
+		};
+		1E6D919736CBC37148676A81 /* OpenClaw */ = {
+			isa = PBXGroup;
+			children = (
+				EB1EE976A08E7A53B9B97C2C /* OpenClaw.swift */,
+			);
+			path = OpenClaw;
+			sourceTree = "<group>";
+		};
+		345AD4B64322628C921BA190 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				D17659454100A758BC4E85CF /* LarasAssistant.swift */,
+				34D0FCF143FBD46DA3BBF555 /* LarasEngine.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		3C371E4E666505A7D2C37070 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				39075C6D40C63EB691426A47 /* LarasLog.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		3F9B14EAFE1BEBF762665F16 /* Speech */ = {
+			isa = PBXGroup;
+			children = (
+				ACE477EC61D314390C4A8360 /* SpeechListener.swift */,
+			);
+			path = Speech;
+			sourceTree = "<group>";
+		};
+		45133051D6D909C96B743E03 /* ChatGPT */ = {
+			isa = PBXGroup;
+			children = (
+				8358F46956837D8C8A0062C4 /* AXHelper.swift */,
+				06351D241610CB1641303F51 /* ChatGPTController.swift */,
+				AA37E541DAD1AD2251B496D9 /* KeyShortcut.swift */,
+			);
+			path = ChatGPT;
+			sourceTree = "<group>";
+		};
+		477AF8D4D1756DD634AC5062 /* Automation */ = {
+			isa = PBXGroup;
+			children = (
+				E90BC6CED3876153D59F44C8 /* Automation.swift */,
+			);
+			path = Automation;
+			sourceTree = "<group>";
+		};
+		6F22B0A4382C263D114ECD0D /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				31EE6FE53A89C6D3D389A27D /* AudioCapture.swift */,
+				5257A50E29305E1609EDA289 /* AudioDevices.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		9105EDE3FA50B1E5BD61C7AD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2F57D8CF7DC7162E09EDC498 /* HeyLaras.app */,
+				7F4047CA9DFBA30ADA532A3D /* HeyLarasCore.framework */,
+				B16DDFAC1FBDB9BB1323751A /* HeyLarasCoreTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9CAECA6783FEEBA773CA6008 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D4B20DC48FA4C1523276C725 /* AIViews.swift */,
+				AD499157245ECBF911E50164 /* ChatGPTView.swift */,
+				B5A0F5E611BBDBA235B0943B /* DashboardView.swift */,
+				45CEF1A5EC369F4F41A746BB /* ManagerViews.swift */,
+				C5778E6AA8F2D922ED957B6E /* MicrophoneView.swift */,
+				222EF56FF8BBB97FD15D5FF0 /* RootView.swift */,
+				D99B19621EC9C5D33791B185 /* SystemViews.swift */,
+				947192126BD79C2274B2D30F /* WakeWordView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B8A9C6DAFE488FC82F3696FF /* HeyLaras */ = {
+			isa = PBXGroup;
+			children = (
+				3CD5BF37C18D1910A1B90514 /* HeyLarasApp.swift */,
+				C4C259E7ABC002DF66750D11 /* MenuBarContent.swift */,
+				207136D468F800A193A5016F /* MockChatGPT.swift */,
+				0344D5BDE9320E261FFC4526 /* Tour.swift */,
+				9CAECA6783FEEBA773CA6008 /* Views */,
+			);
+			name = HeyLaras;
+			path = Sources/HeyLaras;
+			sourceTree = "<group>";
+		};
+		BFB52C7589E159AF68CA0A42 /* HeyLarasCore */ = {
+			isa = PBXGroup;
+			children = (
+				167F678C6D9D206B64C6654F /* AI */,
+				6F22B0A4382C263D114ECD0D /* Audio */,
+				477AF8D4D1756DD634AC5062 /* Automation */,
+				45133051D6D909C96B743E03 /* ChatGPT */,
+				C089AEFDD19C035D8A3328FE /* Commands */,
+				345AD4B64322628C921BA190 /* Engine */,
+				EC22F775ED10730AC48CF012 /* Model */,
+				1E6D919736CBC37148676A81 /* OpenClaw */,
+				3F9B14EAFE1BEBF762665F16 /* Speech */,
+				DAE045529CC6E4F1AFA9F263 /* Storage */,
+				3C371E4E666505A7D2C37070 /* Support */,
+				EC3001C6AAB54F98E54B7F09 /* System */,
+				08CF297DEA5CC10E9CF7333D /* WakeWord */,
+			);
+			name = HeyLarasCore;
+			path = Sources/HeyLarasCore;
+			sourceTree = "<group>";
+		};
+		C089AEFDD19C035D8A3328FE /* Commands */ = {
+			isa = PBXGroup;
+			children = (
+				637352BB09D145B043FF0C1D /* CommandParser.swift */,
+			);
+			path = Commands;
+			sourceTree = "<group>";
+		};
+		C1951514EDECD7EE1E7FB521 = {
+			isa = PBXGroup;
+			children = (
+				B8A9C6DAFE488FC82F3696FF /* HeyLaras */,
+				BFB52C7589E159AF68CA0A42 /* HeyLarasCore */,
+				F0C3AF2076F9E3CC6BD27184 /* HeyLarasCoreTests */,
+				9105EDE3FA50B1E5BD61C7AD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DAE045529CC6E4F1AFA9F263 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				4AE740AF557F405C18F7422C /* Keychain.swift */,
+				19117648EF5143DC3E21434A /* LarasStore.swift */,
+				F3788B982EE5200589F650C3 /* SQLiteDB.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		EC22F775ED10730AC48CF012 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				E6DDAA5D41CBB6610560F36C /* AppSettings.swift */,
+				20B1E064F54AAC1D505DD763 /* LarasState.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		EC3001C6AAB54F98E54B7F09 /* System */ = {
+			isa = PBXGroup;
+			children = (
+				7605F0766764AF36295FC988 /* SystemServices.swift */,
+			);
+			path = System;
+			sourceTree = "<group>";
+		};
+		F0C3AF2076F9E3CC6BD27184 /* HeyLarasCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				E4CE1768875A9DA9906D51A7 /* AssistantTests.swift */,
+				5F5D140E50DABCCB7CFDDA1B /* CommandTests.swift */,
+				9CC30E5F2286BDB6EFF8861B /* WakeWordTests.swift */,
+			);
+			name = HeyLarasCoreTests;
+			path = Tests/HeyLarasCoreTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		08F4887AE2486C305CD3B1A9 /* HeyLaras */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8FF6B360391AE51F28BB4883 /* Build configuration list for PBXNativeTarget "HeyLaras" */;
+			buildPhases = (
+				556640257BB2AA1F16D61E29 /* Sources */,
+				92D56CE23CDF28095A21D912 /* Frameworks */,
+				DD7383AF31752B5B8ED85FE9 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				845D0237842B6BACAE0DC5EC /* PBXTargetDependency */,
+			);
+			name = HeyLaras;
+			packageProductDependencies = (
+			);
+			productName = HeyLaras;
+			productReference = 2F57D8CF7DC7162E09EDC498 /* HeyLaras.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0FE6565E312AEED822490CF3 /* HeyLarasCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F27CDDF048C0853AEA1A3877 /* Build configuration list for PBXNativeTarget "HeyLarasCore" */;
+			buildPhases = (
+				FEE33E94003452F308C78A7E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HeyLarasCore;
+			packageProductDependencies = (
+			);
+			productName = HeyLarasCore;
+			productReference = 7F4047CA9DFBA30ADA532A3D /* HeyLarasCore.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		28A705F92161EBDF60FFB8B0 /* HeyLarasCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ADFA1C7F88A4017A207D7F99 /* Build configuration list for PBXNativeTarget "HeyLarasCoreTests" */;
+			buildPhases = (
+				C1D48CE796F418C59F7255D0 /* Sources */,
+				36CA2FBA384E20630BB27EC0 /* Frameworks */,
+				9BCA1F2E9422B5B93F8C4FB4 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2FC76F672A0E9089D5CDDFCD /* PBXTargetDependency */,
+			);
+			name = HeyLarasCoreTests;
+			packageProductDependencies = (
+			);
+			productName = HeyLarasCoreTests;
+			productReference = B16DDFAC1FBDB9BB1323751A /* HeyLarasCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8C9FF2590EB6FE0DA98EC8E3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 4B61F0C3F7AFCDE4C58F46C2 /* Build configuration list for PBXProject "HeyLaras" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C1951514EDECD7EE1E7FB521;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9105EDE3FA50B1E5BD61C7AD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0FE6565E312AEED822490CF3 /* HeyLarasCore */,
+				08F4887AE2486C305CD3B1A9 /* HeyLaras */,
+				28A705F92161EBDF60FFB8B0 /* HeyLarasCoreTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		556640257BB2AA1F16D61E29 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				976CD802A44B65048080E342 /* AIViews.swift in Sources */,
+				CE90C75625A199575696CB4F /* ChatGPTView.swift in Sources */,
+				FBEE22C85147C86915986758 /* DashboardView.swift in Sources */,
+				01CF073277D5B3B7F4564693 /* HeyLarasApp.swift in Sources */,
+				801B36887568FB3A01927062 /* ManagerViews.swift in Sources */,
+				CAC098B04B145A02AC04EC59 /* MenuBarContent.swift in Sources */,
+				982DD6D692F89C62D34D6974 /* MicrophoneView.swift in Sources */,
+				22D387C337DE34AC0CAC809B /* MockChatGPT.swift in Sources */,
+				243BC90C563891BCC77A3A4E /* RootView.swift in Sources */,
+				AF579AAF9ADEB9B70B98F3D8 /* SystemViews.swift in Sources */,
+				D1E460187D27D05F95151735 /* Tour.swift in Sources */,
+				C10362DAD7907E8A3B9B5F3C /* WakeWordView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C1D48CE796F418C59F7255D0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8CC0FE0B4158345FF87201EC /* AssistantTests.swift in Sources */,
+				9312329536A38D519E367C0C /* CommandTests.swift in Sources */,
+				37904E308E18F22EFC523D1B /* WakeWordTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FEE33E94003452F308C78A7E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12D240D7110B2F9FE56CB7D0 /* AIProviders.swift in Sources */,
+				5E43885AA36B38167F3DB0E8 /* AXHelper.swift in Sources */,
+				0465292E12C785889798C47A /* AppSettings.swift in Sources */,
+				5E99BC1FEA464D9AA4CBD1E7 /* AudioCapture.swift in Sources */,
+				B22888A41889C9418EFB6454 /* AudioDevices.swift in Sources */,
+				59C6806659B763336CA90A78 /* Automation.swift in Sources */,
+				F88D8DD3ECAF026D5E4AD8D6 /* ChatGPTController.swift in Sources */,
+				2E931C1094577D0B51DE9412 /* CommandParser.swift in Sources */,
+				97C94C7D66E3ECD530E2DCC3 /* KeyShortcut.swift in Sources */,
+				BC9AECCAF9D7C5E7DC0A4F9B /* Keychain.swift in Sources */,
+				9D41B4580F0BDDCDF5D35F9B /* LarasAssistant.swift in Sources */,
+				8400CAA503828E48CC63AF3D /* LarasEngine.swift in Sources */,
+				91C69111239CBD63BAF664AF /* LarasLog.swift in Sources */,
+				BC8D18DCBDF2ADF6A34803A4 /* LarasState.swift in Sources */,
+				7255441BE7FB6D29D945262D /* LarasStore.swift in Sources */,
+				5C30FCE3E03FBD35F9F615F4 /* OpenClaw.swift in Sources */,
+				1DE9937CC54D563D6D45E869 /* SQLiteDB.swift in Sources */,
+				8F5C664F0D6A87E121142DCA /* SpeechListener.swift in Sources */,
+				93A09301E3DD34D949FD3E33 /* SystemServices.swift in Sources */,
+				835A0E05C274171324D56AAF /* VoiceActivityDetector.swift in Sources */,
+				13148D3D537B5F456271B02A /* WakeLanguageModel.swift in Sources */,
+				DEF79B50516171B0741947F5 /* WakeWordDetector.swift in Sources */,
+				ACAF96E2C4CF667F7EAD640C /* WakeWordMatcher.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2FC76F672A0E9089D5CDDFCD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0FE6565E312AEED822490CF3 /* HeyLarasCore */;
+			targetProxy = B2DCE92A0944B58D0227D0F8 /* PBXContainerItemProxy */;
+		};
+		845D0237842B6BACAE0DC5EC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0FE6565E312AEED822490CF3 /* HeyLarasCore */;
+			targetProxy = E7A45967E4C287D5BE797E88 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		123EEEAFD247E310A7246FE4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = id.uwais.heylaras.core;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		2BDDD941DE17B2D7ABD6273D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Hey Laras mengendalikan aplikasi lain hanya saat Anda memberi perintah.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Hey Laras mendengarkan wake word secara lokal di Mac ini.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Hey Laras membuat pengingat saat Anda memintanya.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Hey Laras memakai pengenalan ucapan Apple dalam mode lokal.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = id.uwais.heylaras;
+				PRODUCT_NAME = "Hey Laras";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		4C9F3500DFA76F0D144F9C7D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = id.uwais.heylaras.core;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		5BD79F32F62AB3759548F00C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = id.uwais.HeyLarasCoreTests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		7AB7BC1C3EA9AF29081309A6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		9C2036A99B80E9869C6F7AA8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = id.uwais.HeyLarasCoreTests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		A395832CEB9A09D91CE6BA2E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E5FD73151CBE608DA1C10617 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Hey Laras mengendalikan aplikasi lain hanya saat Anda memberi perintah.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Hey Laras mendengarkan wake word secara lokal di Mac ini.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Hey Laras membuat pengingat saat Anda memintanya.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Hey Laras memakai pengenalan ucapan Apple dalam mode lokal.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = id.uwais.heylaras;
+				PRODUCT_NAME = "Hey Laras";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4B61F0C3F7AFCDE4C58F46C2 /* Build configuration list for PBXProject "HeyLaras" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A395832CEB9A09D91CE6BA2E /* Debug */,
+				7AB7BC1C3EA9AF29081309A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8FF6B360391AE51F28BB4883 /* Build configuration list for PBXNativeTarget "HeyLaras" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2BDDD941DE17B2D7ABD6273D /* Debug */,
+				E5FD73151CBE608DA1C10617 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ADFA1C7F88A4017A207D7F99 /* Build configuration list for PBXNativeTarget "HeyLarasCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5BD79F32F62AB3759548F00C /* Debug */,
+				9C2036A99B80E9869C6F7AA8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F27CDDF048C0853AEA1A3877 /* Build configuration list for PBXNativeTarget "HeyLarasCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C9F3500DFA76F0D144F9C7D /* Debug */,
+				123EEEAFD247E310A7246FE4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8C9FF2590EB6FE0DA98EC8E3 /* Project object */;
+}
