@@ -11,6 +11,7 @@ struct HeyLarasApp: App {
         MenuBarExtra {
             MenuBarContent()
                 .environmentObject(engine)
+                .environmentObject(AppModel.shared.assistant)
         } label: {
             Image(systemName: engine.state.symbol)
                 .accessibilityLabel("Hey Laras: \(engine.state.title)")
@@ -25,7 +26,24 @@ final class AppModel: NSObject, NSWindowDelegate {
     static let shared = AppModel()
     let engine = LarasEngine()
     let nav = NavigationModel()
+    let assistant: LarasAssistant
     private(set) var window: NSWindow?
+
+    override init() {
+        assistant = LarasAssistant(engine: engine)
+        super.init()
+        assistant.attach()
+        assistant.confirm = { title, detail in
+            NSApp.activate(ignoringOtherApps: true)
+            let a = NSAlert()
+            a.messageText = title
+            a.informativeText = detail
+            a.alertStyle = .warning
+            a.addButton(withTitle: "Setuju")
+            a.addButton(withTitle: "Batal")
+            return a.runModal() == .alertFirstButtonReturn
+        }
+    }
 
     func showWindow(page: Page? = nil) {
         if let page { nav.page = page }
@@ -37,7 +55,7 @@ final class AppModel: NSObject, NSWindowDelegate {
             w.titlebarAppearsTransparent = true
             w.isReleasedWhenClosed = false
             w.minSize = NSSize(width: 900, height: 600)
-            w.contentView = NSHostingView(rootView: RootView().environmentObject(engine).environmentObject(nav))
+            w.contentView = NSHostingView(rootView: RootView().environmentObject(engine).environmentObject(nav).environmentObject(assistant))
             w.center()
             w.setFrameAutosaveName("HeyLarasMain")
             w.delegate = self

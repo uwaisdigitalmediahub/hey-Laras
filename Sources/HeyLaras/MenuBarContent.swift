@@ -3,6 +3,7 @@ import HeyLarasCore
 
 struct MenuBarContent: View {
     @EnvironmentObject var engine: LarasEngine
+    @EnvironmentObject var assistant: LarasAssistant
 
     var body: some View {
         Text("Laras: \(engine.state.title)")
@@ -21,6 +22,15 @@ struct MenuBarContent: View {
             Button("Mulai Mendengarkan") { Task { await engine.startListening() } }
         }
         Button(engine.state == .muted ? "Nyalakan Mikrofon" : "Bisukan Mikrofon") { engine.toggleMute() }
+        Menu("Pilih AI Provider") {
+            ForEach(ProviderKind.allCases) { p in
+                let ready = p == .chatgpt || assistant.readiness(p) == nil
+                Button((engine.settings.activeProvider == p ? "✓ " : "") + p.label + (ready ? "" : " (belum siap)")) {
+                    engine.settings.activeProvider = p
+                }
+                .disabled(!ready)
+            }
+        }
         Toggle("Always On (cegah Mac tidur)", isOn: $engine.settings.alwaysOn)
         Button("Kembali ke Standby") { engine.returnToStandby() }
         Divider()

@@ -6,6 +6,7 @@ import AVFoundation
 import Speech
 import Darwin
 import CoreServices
+import EventKit
 
 /// Mencegah Mac tidur (system sleep) saat mode Always On. Layar tetap boleh mati.
 public final class PowerManager {
@@ -160,6 +161,21 @@ public enum Permissions {
     }
 
     public static var accessibility: PermissionState { AXPermission.isTrusted ? .granted : .notDetermined }
+
+    public static var reminders: PermissionState {
+        switch EKEventStore.authorizationStatus(for: .reminder) {
+        case .fullAccess: return .granted
+        case .denied: return .denied
+        case .restricted: return .restricted
+        case .notDetermined: return .notDetermined
+        case .writeOnly: return .granted
+        @unknown default: return .unknown
+        }
+    }
+
+    public static func requestReminders() async -> Bool {
+        (try? await EKEventStore().requestFullAccessToReminders()) ?? false
+    }
 
     public static func requestMicrophone() async -> Bool {
         await withCheckedContinuation { c in AVCaptureDevice.requestAccess(for: .audio) { c.resume(returning: $0) } }

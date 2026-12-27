@@ -4,6 +4,8 @@ import HeyLarasCore
 struct DashboardView: View {
     @EnvironmentObject var engine: LarasEngine
     @EnvironmentObject var nav: NavigationModel
+    @EnvironmentObject var assistant: LarasAssistant
+    @State private var providerTest = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -47,6 +49,11 @@ struct DashboardView: View {
                     ActionButton("Test Skydive", "hand.point.up.left", disabled: !engine.settings.skydiveEnabled) { Task { await engine.startSkydive() } }
                     ActionButton("Test Wake Word", "ear") { nav.page = .wakeWord }
                     ActionButton("Test Microphone", "mic") { nav.page = .microphone }
+                    ActionButton("Test AI Provider", "cpu") {
+                        let p = engine.settings.activeProvider
+                        if p == .chatgpt { nav.page = .aiProviders; return }
+                        Task { providerTest = "\(p.label): " + (await assistant.testProvider(p)) }
+                    }
                     if engine.isCapturing {
                         ActionButton("Stop Listening", "ear.trianglebadge.exclamationmark") { engine.stopAll() }
                     } else {
@@ -58,12 +65,14 @@ struct DashboardView: View {
                 }
             }
 
+            if !providerTest.isEmpty { Text(providerTest).font(.caption).foregroundStyle(.secondary) }
             HStack(alignment: .top, spacing: 16) {
                 Card("Status", symbol: "info.circle") {
                     StatRow(label: "Mikrofon", value: engine.isCapturing ? engine.micName : (engine.state == .conversationActive ? "Dilepas untuk ChatGPT" : "Tidak aktif"))
                     StatRow(label: "ChatGPT Desktop", value: engine.chatgptInfo.installed ? "Terpasang \(engine.chatgptInfo.version)" : "Tidak ditemukan",
                             color: engine.chatgptInfo.installed ? .primary : .orange)
                     StatRow(label: "Provider aktif", value: engine.settings.activeProvider.label)
+                    StatRow(label: "OpenClaw", value: assistant.openClawStatus.map { $0.gatewayReachable ? "Terhubung" : ($0.cliPath != nil ? "Terpasang, gateway belum terhubung" : "Tidak terdeteksi") } ?? "Belum diperiksa")
                     StatRow(label: "Wake word", value: engine.settings.wakePhrases.map { $0 == .custom ? (engine.settings.customWakeWord.isEmpty ? "Custom" : engine.settings.customWakeWord) : $0.label }.joined(separator: ", "))
                     StatRow(label: "Pengenalan lokal", value: engine.activeLocale.isEmpty ? engine.settings.recognitionLocale : engine.activeLocale)
                     StatRow(label: "Always On", value: engine.settings.alwaysOn ? "Aktif (Mac tidak tidur)" : "Mati")
@@ -95,13 +104,19 @@ struct DashboardView: View {
                 }
             }
         }
-        .onAppear { engine.refreshChatGPTInfo() }
+        .onAppear {
+            engine.refreshChatGPTInfo()
+            if assistant.openClawStatus == nil { Task { await assistant.refreshOpenClaw() } }
+        }
     }
 
     var subtitle: String {
         switch engine.state {
         case .standby: return "Menunggu panggilan \"\(engine.settings.wakePhrases.first?.label ?? "Hey Laras")\"."
         case .listening: return "Ada suara, sedang dicocokkan secara lokal…"
+        case .thinking: return "Menunggu jawaban \(engine.settings.activeProvider.label)…"
+        case .speaking: return assistant.inConversation ? "Laras berbicara. Katakan \"selesai\" untuk mengakhiri." : "Laras berbicara."
+        case .conversationActive where assistant.inConversation: return "Percakapan dengan \(engine.settings.activeProvider.label)."
         case .conversationActive: return engine.conversationVerified ? "Silakan bicara dengan ChatGPT. Laras kembali standby setelah Voice diakhiri." : "Tombol Voice sudah ditekan. Tekan Return to Standby bila selesai."
         case .paused: return "Laras sedang tidak mendengarkan. Tekan Start Listening."
         case .muted: return "Mikrofon dibisukan."

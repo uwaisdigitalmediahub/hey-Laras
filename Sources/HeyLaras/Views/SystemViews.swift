@@ -19,6 +19,12 @@ struct PermissionsView: View {
                 PermissionRow(title: "Aksesibilitas", detail: "Membuka ChatGPT dan menekan tombol Voice tanpa mouse.", state: Permissions.accessibility,
                               request: { AXPermission.requestPrompt(); refresh += 1 }, open: { Permissions.openSettings(.accessibility) })
                 Divider()
+                PermissionRow(title: "Otomatisasi: Notes", detail: "Opsional. Membuat catatan lewat suara.", state: Permissions.automation(bundleID: "com.apple.Notes", ask: false),
+                              request: { _ = Permissions.automation(bundleID: "com.apple.Notes", ask: true); refresh += 1 }, open: { Permissions.openSettings(.automation) })
+                Divider()
+                PermissionRow(title: "Pengingat", detail: "Opsional. Membuat pengingat lewat suara (diminta saat pertama dipakai).", state: Permissions.reminders,
+                              request: { Task { _ = await Permissions.requestReminders(); refresh += 1 } }, open: { Permissions.openSettings(.reminders) })
+                Divider()
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Dikte macOS").font(.callout.weight(.medium))
@@ -65,6 +71,7 @@ struct PermissionRow: View {
 
 struct DiagnosticsView: View {
     @EnvironmentObject var engine: LarasEngine
+    @EnvironmentObject var assistant: LarasAssistant
     @State private var report = ""
     @State private var scan = ""
 
@@ -87,6 +94,13 @@ struct DiagnosticsView: View {
                     Button("Salin") { copy(scan) }.disabled(scan.isEmpty)
                 }
                 if !scan.isEmpty { MonoBox(text: scan) }
+            }
+            Card("Hapus seluruh data lokal", symbol: "trash") {
+                Text("Menghapus memori, skill, workflow, riwayat percakapan, statistik API, pengaturan, log, dan semua API key Hey Laras di Keychain. Aplikasi kembali seperti baru dipasang.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Hapus seluruh data lokal…", role: .destructive) {
+                    if confirmDestructive("Hapus seluruh data lokal Hey Laras?") { assistant.wipeAllData() }
+                }
             }
             Card("Pemecahan masalah cepat", symbol: "wrench.and.screwdriver") {
                 VStack(alignment: .leading, spacing: 6) {

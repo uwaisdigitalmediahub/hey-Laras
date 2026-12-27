@@ -47,6 +47,20 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     // AI
     public var activeProvider: ProviderKind = .chatgpt
+    public var providers = ProviderSettings()
+    public var openClawSession: String = ""
+
+    // Mode AI internal
+    public var sttLocale: String = "id-ID"
+    public var allowServerSpeech: Bool = false
+    public var endOfSpeechMs: Double = 1100
+    public var conversationSilenceTurns: Int = 2
+    public var bargeIn: Bool = false
+    public var historyEnabled: Bool = true
+    public var memoryEnabled: Bool = true
+
+    // Otomatisasi Mac
+    public var automation = AutomationPermissions()
 
     // Suara Laras (TTS)
     public var ttsVoiceID: String = ""

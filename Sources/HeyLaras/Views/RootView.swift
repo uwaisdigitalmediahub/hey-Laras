@@ -2,7 +2,9 @@ import SwiftUI
 import HeyLarasCore
 
 enum Page: String, CaseIterable, Identifiable {
-    case dashboard, wakeWord, chatgpt, skydive, microphone, alwaysOn, permissions, diagnostics
+    case dashboard, wakeWord, chatgpt, skydive, microphone, voice, alwaysOn
+    case aiProviders, openclaw, memory, skills, automation
+    case permissions, history, usage, diagnostics
 
     var id: String { rawValue }
 
@@ -14,6 +16,14 @@ enum Page: String, CaseIterable, Identifiable {
         case .skydive: return "Skydive"
         case .microphone: return "Mikrofon"
         case .alwaysOn: return "Always On & Pintasan"
+        case .voice: return "Suara"
+        case .aiProviders: return "AI Provider"
+        case .openclaw: return "OpenClaw"
+        case .memory: return "Memori"
+        case .skills: return "Skill"
+        case .automation: return "Otomatisasi"
+        case .history: return "Riwayat Percakapan"
+        case .usage: return "Statistik API"
         case .permissions: return "Izin macOS"
         case .diagnostics: return "Diagnostik"
         }
@@ -27,6 +37,14 @@ enum Page: String, CaseIterable, Identifiable {
         case .skydive: return "hand.point.up.left"
         case .microphone: return "mic"
         case .alwaysOn: return "bolt.circle"
+        case .voice: return "speaker.wave.2"
+        case .aiProviders: return "cpu"
+        case .openclaw: return "pawprint"
+        case .memory: return "brain"
+        case .skills: return "wand.and.stars"
+        case .automation: return "gearshape.2"
+        case .history: return "text.bubble"
+        case .usage: return "chart.bar"
         case .permissions: return "lock.shield"
         case .diagnostics: return "stethoscope"
         }
@@ -35,8 +53,9 @@ enum Page: String, CaseIterable, Identifiable {
     var section: String {
         switch self {
         case .dashboard: return "Utama"
-        case .wakeWord, .chatgpt, .skydive, .microphone, .alwaysOn: return "Pengaturan"
-        case .permissions, .diagnostics: return "Sistem"
+        case .wakeWord, .chatgpt, .skydive, .microphone, .voice, .alwaysOn: return "Pengaturan"
+        case .aiProviders, .openclaw, .memory, .skills, .automation: return "AI & Otomatisasi"
+        case .permissions, .history, .usage, .diagnostics: return "Sistem"
         }
     }
 }
@@ -49,7 +68,7 @@ struct RootView: View {
     @EnvironmentObject var engine: LarasEngine
     @EnvironmentObject var nav: NavigationModel
 
-    private var sections: [String] { ["Utama", "Pengaturan", "Sistem"] }
+    private var sections: [String] { ["Utama", "Pengaturan", "AI & Otomatisasi", "Sistem"] }
 
     var body: some View {
         NavigationSplitView {
@@ -85,6 +104,14 @@ struct RootView: View {
         case .skydive: SkydiveView()
         case .microphone: MicrophoneView()
         case .alwaysOn: AlwaysOnView()
+        case .voice: VoiceSettingsView()
+        case .aiProviders: AIProviderView()
+        case .openclaw: OpenClawView()
+        case .memory: MemoryView()
+        case .skills: SkillView()
+        case .automation: AutomationView()
+        case .history: HistoryView()
+        case .usage: UsageView()
         case .permissions: PermissionsView()
         case .diagnostics: DiagnosticsView()
         }

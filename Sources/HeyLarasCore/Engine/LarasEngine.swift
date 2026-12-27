@@ -92,6 +92,10 @@ public final class LarasEngine: ObservableObject {
     /// Penangan perintah tambahan (diisi modul lain, mis. AI provider dan otomatisasi Mac).
     /// Mengembalikan true bila perintah sudah ditangani.
     public var extraCommandHandler: ((LarasCommand) async -> Bool)?
+    /// Percakapan mode AI internal (diisi LarasAssistant). Argumen = pertanyaan pertama (boleh nil).
+    public var internalConversationHandler: ((String?) async -> Void)?
+    /// Dipanggil saat pengguna meminta kembali ke standby / menghentikan semua.
+    public var onReturnToStandby: (() -> Void)?
 
     public init(settings: AppSettings = SettingsStore.load()) {
         self.settings = settings
@@ -291,9 +295,11 @@ public final class LarasEngine: ObservableObject {
         case .skydive:
             await startSkydive()
         case .chatGPTVoice:
+            if settings.activeProvider != .chatgpt, let h = internalConversationHandler { await h(nil); return }
             await startChatGPTVoice(wakeTime: wakeTime)
         default:
             if let h = extraCommandHandler, await h(cmd) { return }
+            if case .askAI(let q) = cmd, settings.activeProvider != .chatgpt, let h = internalConversationHandler { await h(q); return }
             await startChatGPTVoice(wakeTime: wakeTime)
         }
     }
@@ -388,10 +394,31 @@ public final class LarasEngine: ObservableObject {
         }
     }
 
-    private func conversationEnded(reason: String) {
+    /// Mulai tindakan singkat (perintah Mac): mikrofon dilepas.
+    public func beginAction() {
+        setState(.executing)
+        releaseMicrophone()
+    }
+
+    /// Mulai percakapan mode AI internal: mikrofon wake word dilepas.
+    public func beginInternalConversation(label: String) {
+        conversationTask?.cancel(); conversationTask = nil
+        releaseMicrophone()
+        setState(.conversationActive)
+        conversationStart = Date()
+        conversationVerified = true
+        addActivity("Percakapan dengan \(label) dimulai", symbol: "bubble.left.and.bubble.right")
+    }
+
+    /// Selesai tindakan / percakapan internal: kembali mendengarkan wake word.
+    public func endConversation(reason: String?) {
+        conversationEnded(reason: reason)
+    }
+
+    private func conversationEnded(reason: String?) {
         conversationTask?.cancel(); conversationTask = nil
         setState(.conversationEnded)
-        addActivity("Percakapan selesai (\(reason))", symbol: "checkmark.circle")
+        if let reason { addActivity("Percakapan selesai (\(reason))", symbol: "checkmark.circle") }
         statusDetail = ""
         detector.markActivated()
         if wantListening {
@@ -403,10 +430,11 @@ public final class LarasEngine: ObservableObject {
 
     /// Kembali ke standby: akhiri Voice bila bisa, lalu dengarkan wake word lagi.
     public func returnToStandby() {
-        let wasConversation = state == .conversationActive
+        onReturnToStandby?()
+        let wasConversation = state == .conversationActive || state == .thinking || state == .speaking || state == .executing
         conversationTask?.cancel(); conversationTask = nil
         speech.stop()
-        if wasConversation { _ = chatgpt.endVoice() }
+        if wasConversation && settings.activeProvider == .chatgpt { _ = chatgpt.endVoice() }
         statusDetail = ""
         addActivity("Kembali ke standby", symbol: "arrow.uturn.backward.circle")
         if wasConversation { setState(.conversationEnded) }
@@ -416,6 +444,7 @@ public final class LarasEngine: ObservableObject {
 
     /// Hentikan semua aktivitas: mikrofon dilepas dan Laras berhenti mendengarkan.
     public func stopAll() {
+        onReturnToStandby?()
         conversationTask?.cancel(); conversationTask = nil
         restartWork?.cancel()
         speech.stop()
