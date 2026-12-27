@@ -140,7 +140,7 @@ public struct AXLabelMatcher: Codable, Equatable, Sendable {
 }
 
 /// Tombol dan elemen yang bisa ditekan.
-public let axPressableRoles: Set<String> = [kAXButtonRole, "AXPopUpButton", kAXCheckBoxRole, kAXRadioButtonRole, "AXMenuButton", kAXImageRole, kAXLinkRole, kAXStaticTextRole, kAXGroupRole, kAXMenuItemRole, kAXRowRole, kAXCellRole]
+public let axPressableRoles: Set<String> = [kAXButtonRole, "AXPopUpButton", kAXCheckBoxRole, kAXRadioButtonRole, "AXMenuButton", kAXImageRole, "AXLink", kAXStaticTextRole, kAXGroupRole, kAXMenuItemRole, kAXRowRole, kAXCellRole]
 
 public struct AXCandidate {
     public let node: AXNode
@@ -174,7 +174,7 @@ public enum AXFinder {
         root.walk(maxNodes: maxNodes, skipMenuBar: false) { node, depth in
             let role = node.role
             let label = [node.title, node.desc, node.help, node.identifier].filter { !$0.isEmpty }
-            let interesting: Set<String> = [kAXButtonRole, "AXPopUpButton", kAXCheckBoxRole, kAXMenuItemRole, kAXMenuBarItemRole, "AXMenuButton", kAXRadioButtonRole, kAXWindowRole, kAXLinkRole, "AXTabGroup", kAXToolbarRole]
+            let interesting: Set<String> = [kAXButtonRole, "AXPopUpButton", kAXCheckBoxRole, kAXMenuItemRole, kAXMenuBarItemRole, "AXMenuButton", kAXRadioButtonRole, kAXWindowRole, "AXLink", "AXTabGroup", kAXToolbarRole]
             if !interestingOnly || interesting.contains(role) {
                 let indent = String(repeating: "  ", count: min(depth, 20))
                 let en = node.isEnabled ? "" : " (nonaktif)"
