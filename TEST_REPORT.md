@@ -2,6 +2,15 @@
 
 Laporan ini jujur: yang tertulis "lulus" benar-benar dijalankan. Yang belum bisa diuji ditandai jelas.
 
+
+## v1.1.1 (27 Desember 2026, GitHub Actions macos-15, run 20)
+- 61 uji unit lolos (4 baru untuk pemilihan aplikasi ChatGPT).
+- Mac virtual dipasangi ChatGPT baru 26.1218.51550 (`com.openai.codex`, /Applications/ChatGPT.app) dan ChatGPT Classic 1.2026.183 (`com.openai.chat`). Pilihan Otomatis memilih ChatGPT baru: lulus.
+- ChatGPT baru asli (belum login): aplikasi terbuka, pohon aksesibilitas Electron terbaca (AXWebArea, 7 tombol), pintasan Control+Shift+V terkirim. Hasil jujur: `pressedUnverified`, karena tanpa login tidak ada percakapan Voice.
+- Aplikasi tiruan "ChatGPT baru" (Voice hanya lewat Control+Shift+V, tanda aktif "End call"): Voice terverifikasi 6,1 dtk, panggilan kedua `alreadyActive`, akhiri berhasil.
+- Aplikasi tiruan Classic: tombol Voice dan deep link tetap lulus.
+- Belum diuji: ChatGPT baru yang sudah login, label tombol Voice aslinya, dan Mac mini pengguna.
+
 ## Lingkungan
 - **GitHub Actions** `macos-15` (Apple Silicon, macOS 15.8.3), Xcode 16.4, Swift 6.1.2 (mode bahasa Swift 5).
 - Mesin CI tidak punya mikrofon fisik, speaker, layar fisik, atau akun ChatGPT. Izin Mikrofon, Pengenalan Ucapan, dan Aksesibilitas diberikan ke aplikasi uji dengan mengubah database TCC **di mesin virtual CI sekali pakai** (`scripts/ci-grant-tcc.sh`), lalu Dikte macOS dinyalakan. Ini tidak dilakukan di Mac pengguna.
