@@ -61,3 +61,21 @@ Diperiksa Desember 2026 terhadap ChatGPT untuk macOS versi publik terbaru (lihat
 - Porcupine butuh AccessKey dari akun Picovoice (dan model kustom "Laras" dibuat di konsol mereka). Spesifikasi meminta prioritas gratis tanpa langganan.
 - Model Core ML kustom butuh ratusan rekaman "Hey Laras" untuk dilatih; belum tersedia.
 - Pengenal ucapan Apple on-device gratis, sudah ada di macOS, mendukung kata custom tanpa pelatihan, dan dengan gerbang VAD tetap hemat CPU. Kekurangannya: akurasi bergantung bahasa yang tersedia lokal; diatasi dengan ejaan alternatif, bahasa cadangan lokal, dan pencocokan toleran.
+
+## Mode AI internal (v1.1)
+```
+Wake word ─► LarasEngine.execute
+               ├─ provider aktif = ChatGPT → ChatGPTController (bawaan)
+               └─ provider lain → LarasAssistant.startConversation
+                      loop: SpeechListener (STT lokal + VAD akhir ucapan)
+                            → CommandParser (perintah Mac / ganti provider / OpenClaw / ingat / skill)
+                            → AIClient (Gemini generateContent | OpenAI-compatible chat/completions)
+                               + memori relevan (SQLite) + skill yang cocok + riwayat 10 giliran
+                            → SpeechOutput (TTS) dengan barge-in opsional
+                      selesai: "selesai/sudah/stop", 2× hening, Return to Standby
+```
+- `AIClient`: satu jalur untuk OpenAI, DeepSeek (`https://api.deepseek.com`), Ollama (`http://localhost:11434/v1`), gateway OpenClaw (`http://127.0.0.1:18789/v1`), dan jalur khusus Gemini (`x-goog-api-key`, `systemInstruction`, `usageMetadata`). Uji koneksi = daftar model (tanpa token).
+- `LarasStore` (SQLite, `~/Library/Application Support/Hey Laras/laras.sqlite`): memori, skill, riwayat, pemakaian API, workflow.
+- `MacAutomation`: NSWorkspace (aplikasi, website), `mdfind` (file), AppleScript (Notes, volume), EventKit (pengingat), `/usr/bin/shortcuts`, `zsh -lc` (hanya dengan konfirmasi), IOKit (baterai), getifaddrs (IP).
+- `ConfirmationPolicy`: terminal, AppleScript, menutup aplikasi, Shortcut belum tepercaya, dan teks yang menyebut kirim/bayar/hapus/bagikan selalu dikonfirmasi; tindakan ditunda saat Mac terkunci.
+- OpenClaw: deteksi CLI di lokasi umum (Homebrew, npm global, nvm, bun, volta), `openclaw --version`, petunjuk konfigurasi dibaca dengan regex tanpa mengambil token; sesi berlanjut lewat kolom `user` = `heylaras:<sesi>`.

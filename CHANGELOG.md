@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 — 27 Desember 2026
+Tahap 6–8.
+- **AI provider opsional:** Google Gemini, DeepSeek, OpenAI API, Ollama lokal, gateway OpenClaw lokal. API key di Keychain, base URL, model (ambil daftar model dari kunci), temperature, max tokens, timeout, uji koneksi gratis (daftar model), pencatatan token dan perkiraan biaya. API berbayar hanya dipakai setelah persetujuan eksplisit. Bawaan tetap ChatGPT Desktop Voice.
+- **Percakapan suara internal:** speech-to-text lokal (server Apple hanya bila diizinkan), text-to-speech macOS, Indonesia/Inggris, deteksi akhir ucapan, percakapan berlanjut, barge-in opsional, push-to-talk (⌥⌘K), pengaturan suara/kecepatan/volume, riwayat lokal.
+- **Perintah suara:** "Laras, gunakan Gemini/DeepSeek/Ollama", "kembali ke ChatGPT", "jalankan OpenClaw", buka/tutup aplikasi, buka website, cari file, buat catatan, volume, info sistem, pengingat, Apple Shortcuts, workflow.
+- **OpenClaw:** deteksi CLI, versi, konfigurasi (port, mode autentikasi, endpoint), uji gateway, daftar agent, kirim tugas, cek progres dalam sesi yang sama, laporan terakhir. Protokol dari dokumentasi resmi (OpenAI-compatible `/v1/chat/completions`).
+- **Memory Manager:** lihat, tambah, ubah, hapus, cari, sematkan, impor/ekspor JSON & Markdown; "Laras, ingat bahwa…".
+- **Skill Manager:** buat, ubah, hapus, aktif/nonaktif, uji, impor/ekspor, grup, pemicu, instruksi, izin (jawab saja / otomatisasi Mac / OpenClaw); "Laras, setiap kali aku meminta…".
+- **Automation Manager:** izin per jenis tindakan (izinkan/tanya/tolak), Shortcut tepercaya, workflow berbaris (buka, tutup, url, shortcut, tunggu, ucapkan, volume, catat, shell, applescript). Konfirmasi wajib untuk tindakan sensitif; ditunda saat Mac terkunci.
+- Halaman baru: Suara, AI Provider, OpenClaw, Memori, Skill, Otomatisasi, Riwayat Percakapan, Statistik API. Izin macOS menampilkan Otomatisasi (Notes) dan Pengingat. Diagnostik: **Hapus seluruh data lokal**.
+
 ## 1.0.0 — 27 Desember 2026
 Tahap 1–5.
 - ChatGPT Desktop Voice otomatis: deep link `chatgpt://new-voice-conversation` + cadangan tombol Voice lewat Accessibility API, verifikasi, cegah percakapan ganda, deteksi akhir percakapan, cadangan ChatGPT Web.

@@ -33,6 +33,21 @@ Halaman **Izin macOS** di Hey Laras menampilkan status dan tombol ke pengaturan 
 3. **ChatGPT:** halaman *ChatGPT Voice* → *Test ChatGPT Voice*. Bila tombol tidak ditemukan, buka *Diagnostik > Pindai UI ChatGPT* untuk melihat label tombol, lalu sesuaikan label.
 4. **Always On (Mac mini):** halaman *Always On & Pintasan* → nyalakan *Buka saat login* dan *Always On*. Atur layar mati di Pengaturan Sistem > Layar Kunci; Mac tetap tidak tidur.
 
+## AI provider opsional (v1.1)
+Tidak wajib. Halaman *AI Provider*:
+1. Tempel API key (disimpan di Keychain), centang **Saya mengizinkan Laras memakai API berbayar ini**, tekan *Test koneksi* (gratis, hanya mengambil daftar model), pilih model.
+2. Isi harga per 1 juta token dari halaman harga resmi agar perkiraan biaya di *Statistik API* akurat.
+3. Ollama (gratis, lokal): pasang Ollama, `ollama pull llama3.2`, pilih model di Hey Laras.
+4. Pilih provider aktif, atau ucapkan "Laras, gunakan Gemini". Kembali dengan "Laras, kembali ke ChatGPT".
+
+## OpenClaw (v1.1)
+1. Di `~/.openclaw/openclaw.json` aktifkan endpoint OpenAI-compatible, lalu restart gateway:
+   ```json5
+   { gateway: { http: { endpoints: { chatCompletions: { enabled: true } } } } }
+   ```
+2. Halaman *OpenClaw* → *Periksa OpenClaw* (mendeteksi CLI, versi, port, mode autentikasi) → tempel token/password gateway → pilih agent → *Kirim ke OpenClaw*.
+3. Ucapkan "Laras, jalankan OpenClaw" untuk mode OpenClaw, atau "Laras, OpenClaw rangkum file laporan".
+
 ## Build sendiri dari source
 Butuh Xcode 15.4+ (disarankan Xcode 16).
 ```bash
@@ -48,4 +63,4 @@ brew install xcodegen && xcodegen generate && open HeyLaras.xcodeproj
 ```
 
 ## Menghapus
-Keluar dari Hey Laras (menu bar > Keluar), hapus dari Applications. Data lokal ada di `~/Library/Application Support/Hey Laras/`, pengaturan di `~/Library/Preferences/id.uwais.heylaras.plist`, kunci API di Keychain (layanan `id.uwais.heylaras`). Mulai v1.1, tombol *Hapus seluruh data lokal* di halaman Diagnostik menghapus semuanya sekaligus.
+Keluar dari Hey Laras (menu bar > Keluar), hapus dari Applications. Data lokal ada di `~/Library/Application Support/Hey Laras/`, pengaturan di `~/Library/Preferences/id.uwais.heylaras.plist`, kunci API di Keychain (layanan `id.uwais.heylaras`). Tombol *Hapus seluruh data lokal* di halaman Diagnostik menghapus semuanya sekaligus.
