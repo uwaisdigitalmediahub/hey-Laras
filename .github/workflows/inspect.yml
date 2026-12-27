@@ -1,0 +1,25 @@
+name: Inspect ChatGPT apps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect
+        run: bash scripts/inspect-chatgpt-new.sh inspect-out
+      - name: Publish to ci-logs
+        if: always()
+        run: |
+          git config user.name "hey-laras-ci"
+          git config user.email "ci@users.noreply.github.com"
+          cp -R inspect-out /tmp/inspect-out
+          git fetch origin ci-logs && git checkout -B ci-logs origin/ci-logs
+          rm -rf inspect && mkdir -p inspect && cp -R /tmp/inspect-out/. inspect/
+          git add -A inspect && git commit -m "Inspect ${{ github.run_number }}" && git push origin ci-logs
