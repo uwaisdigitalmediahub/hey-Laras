@@ -152,7 +152,7 @@ enum SelfTests {
     }
 
     /// Menguji otomatisasi tombol Voice terhadap aplikasi tiruan (MockChatGPT) dengan kode yang sama.
-    static func runAX(bundleID: String, output: URL, deepLink: Bool, unifiedBehavior: Bool = false, selection: ChatGPTAppSelection = .custom) {
+    static func runAX(bundleID: String, output: URL, deepLink: Bool, unifiedBehavior: Bool = false, selection: ChatGPTAppSelection = .custom, background: Bool = false) {
         Task { @MainActor in
             var res: [String: Any] = ["trusted": AXPermission.isTrusted, "bundleID": bundleID, "selection": selection.rawValue]
             var cfg = ChatGPTConfig()
@@ -170,8 +170,18 @@ enum SelfTests {
             res["resolvedPath"] = inst.path
             res["resolvedVersion"] = inst.version
             res["found"] = inst.found
+            if background {
+                // Meniru pengguna yang sedang memakai aplikasi lain: TextEdit di depan, Hey Laras di latar.
+                let te = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
+                let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
+                _ = try? await NSWorkspace.shared.openApplication(at: te, configuration: cfg)
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                res["frontBefore"] = NSWorkspace.shared.frontmostApplication?.localizedName ?? "?"
+                res["heyLarasActiveBefore"] = NSApp.isActive
+            }
             let t0 = Date()
             let first = await c.startVoice()
+            res["frontAfter"] = NSWorkspace.shared.frontmostApplication?.localizedName ?? "?"
             res["firstStart"] = "\(first)"
             res["method"] = c.lastMethod
             res["firstStartSeconds"] = Date().timeIntervalSince(t0)

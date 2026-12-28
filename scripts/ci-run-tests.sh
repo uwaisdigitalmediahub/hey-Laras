@@ -69,6 +69,13 @@ open -n "$MOCK" --args --mock-chatgpt --mock-unified
 sleep 4
 open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest-unified.json" --unified
 python3 -c "import json;d=json.load(open('$CI_DIR/ax-selftest-unified.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
+echo "-- tiruan ChatGPT baru saat aplikasi lain (TextEdit) di depan"
+pkill -f "MockChatGPT.app" || true; sleep 1
+open -n "$MOCK" --args --mock-chatgpt --mock-unified
+sleep 4
+open -W -n "$APP" --args --ax-selftest id.uwais.heylaras.mockchatgpt "$PWD/$CI_DIR/ax-selftest-unified-bg.json" --unified --background
+python3 -c "import json;d=json.load(open('$CI_DIR/ax-selftest-unified-bg.json'));print({k:v for k,v in d.items() if k!='scan'})" || true
+pkill -x TextEdit || true
 cat "${TMPDIR:-/tmp}/mockchatgpt.log" > "$CI_DIR/mockchatgpt.log" 2>/dev/null || true
 pkill -f "MockChatGPT.app" || true
 

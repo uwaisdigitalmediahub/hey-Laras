@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 — 28 Desember 2026
+Perbaikan: "Hey Laras" terdeteksi, tetapi Voice tidak menyala saat aplikasi lain sedang dipakai.
+- Penyebab: sejak macOS 14, aplikasi latar seperti Hey Laras tidak selalu boleh membawa aplikasi lain ke depan. ChatGPT tetap di belakang (atau di strip Stage Manager), tombol Voice tidak ditemukan dalam 3 detik, lalu pintasan Control+Shift+V terkirim ke aplikasi yang sedang di depan.
+- Laras kini membawa ChatGPT ke depan dengan beberapa cara (activate, Aksesibilitas AXFrontmost dan AXRaise jendela, membuka ulang aplikasi) dan menunggu sampai ChatGPT benar-benar di depan.
+- Tombol Voice dicari sampai 8 detik (sebelumnya 3), dengan pohon aksesibilitas Electron diminta ulang selama pencarian. Label "New voice chat" dari ChatGPT 26.1218 sudah dikenali.
+- Pintasan Voice hanya dikirim bila ChatGPT di depan, sehingga tidak lagi masuk ke aplikasi lain. Bila pintasan tidak terbukti, tombol Voice dicari sekali lagi.
+
 ## 1.1.2 — 27 Desember 2026
 Perbaikan: panggilan "Hey Laras" tidak memicu apa pun, padahal tombol Test ChatGPT Voice berhasil.
 - Penyebab: deteksi suara (VAD) hanya menyesuaikan lantai kebisingan saat ruangan sunyi. Di ruangan yang terus bising (kipas, AC, TV, mikrofon webcam dengan gain tinggi) Laras menganggap "sedang ada yang bicara" terus-menerus. Setelah sesi pengenalan pertama ditutup (7 detik), sesi baru tidak pernah dibuka lagi, jadi "Hey Laras" tidak pernah sampai ke pengenal ucapan.

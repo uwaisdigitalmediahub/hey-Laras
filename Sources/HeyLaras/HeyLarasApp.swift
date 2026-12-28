@@ -97,7 +97,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 model.engine.safeMode = true
                 SelfTests.runAX(bundleID: args[i + 1], output: URL(fileURLWithPath: args[i + 2]), deepLink: !args.contains("--no-deeplink"),
                                 unifiedBehavior: args.contains("--unified"),
-                                selection: args.contains("--auto") ? .auto : .custom)
+                                selection: args.contains("--auto") ? .auto : .custom,
+                                background: args.contains("--background"))
                 return
             }
             let safe = args.contains("--safe-mode")

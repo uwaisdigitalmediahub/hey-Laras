@@ -310,6 +310,50 @@ public final class ChatGPTController {
                                "Atau pilih ChatGPT Web di halaman ChatGPT Voice."])
     }
 
+    private func isFrontmost(_ pid: pid_t) -> Bool {
+        NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+    }
+
+    /// Membawa ChatGPT ke depan. Sejak macOS 14 aplikasi latar (seperti Hey Laras saat
+    /// aplikasi lain sedang dipakai) tidak selalu boleh mengaktifkan aplikasi lain lewat
+    /// `activate`, jadi Laras juga memakai Aksesibilitas (AXFrontmost dan AXRaise jendela)
+    /// dan membuka ulang aplikasinya, lalu menunggu sampai ChatGPT benar-benar di depan.
+    @discardableResult
+    private func bringToFront(_ app: NSRunningApplication, url: URL, ax: AXNode, timeout: Double = 4) async -> Bool {
+        let pid = app.processIdentifier
+        let deadline = Date().addingTimeInterval(timeout)
+        var attempt = 0
+        while Date() < deadline {
+            if isFrontmost(pid) { return true }
+            if app.isHidden { app.unhide() }
+            switch attempt % 3 {
+            case 0:
+                app.activate(options: [.activateAllWindows])
+            case 1:
+                ax.setBool(kAXFrontmostAttribute as String, true)
+                if let w = ax.windows.first {
+                    if let minimized = w.bool(kAXMinimizedAttribute as String), minimized { w.setBool(kAXMinimizedAttribute as String, false) }
+                    _ = w.perform(kAXRaiseAction as String)
+                    w.setBool(kAXMainAttribute as String, true)
+                }
+            default:
+                let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
+                _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: cfg)
+            }
+            attempt += 1
+            for _ in 0..<5 {
+                await sleep(0.1)
+                if isFrontmost(pid) { break }
+            }
+        }
+        let ok = isFrontmost(pid)
+        if !ok {
+            let front = NSWorkspace.shared.frontmostApplication?.localizedName ?? "?"
+            LarasLog.shared.warn("chatgpt", "ChatGPT tidak bisa dibawa ke depan dalam \(Int(timeout)) dtk (yang di depan: \(front))")
+        }
+        return ok
+    }
+
     private func startDesktop() async -> VoiceStartOutcome {
         currentTarget = .desktop
         webMode = false
@@ -358,10 +402,10 @@ public final class ChatGPTController {
             return .failed(reason: "Jendela ChatGPT tidak muncul dalam \(Int(config.launchTimeout)) detik.",
                            steps: ["Pastikan ChatGPT sudah login dan tidak menampilkan layar pembaruan.", "Buka jendela ChatGPT sekali secara manual."])
         }
-        app.activate(options: [.activateAllWindows])
+        let front = await bringToFront(app, url: appURL, ax: ax)
         if unified {
             ax.setBool("AXManualAccessibility", true)
-            await sleep(0.8)
+            await sleep(front ? 0.8 : 0.4)
         } else {
             await sleep(0.3)
         }
@@ -402,39 +446,50 @@ public final class ChatGPTController {
             return await pressVoice(ax: ax, pid: app.processIdentifier, methodName: "ChatGPT Desktop (Aksesibilitas)")
         }
 
-        // ChatGPT baru: tombol Voice lewat Aksesibilitas dulu, lalu pintasan bawaan "Start voice mode".
-        let saved = config.findTimeout
-        config.findTimeout = 3
+        // ChatGPT baru: tombol Voice lewat Aksesibilitas dulu (bisa ditekan walau ChatGPT
+        // tidak di depan), lalu pintasan bawaan "Start voice mode" hanya bila ChatGPT di depan.
         let r = await pressVoice(ax: ax, pid: app.processIdentifier, methodName: "ChatGPT (tombol Voice)")
-        config.findTimeout = saved
         if case .failed = r {} else { return r }
         guard let sc = KeyShortcut.parse(config.unifiedVoiceShortcut) else {
             return .failed(reason: "Tombol Voice tidak ditemukan dan pintasan Voice '\(config.unifiedVoiceShortcut)' tidak valid.",
                            steps: ["Isi pintasan Voice ChatGPT di halaman ChatGPT Voice (bawaan ChatGPT: Control + Shift + V)."])
         }
         onConnecting?()
-        app.activate(options: [.activateAllWindows])
+        guard await bringToFront(app, url: appURL, ax: ax, timeout: 3) else {
+            // Pintasan yang dikirim saat aplikasi lain di depan akan masuk ke aplikasi itu.
+            return .failed(reason: "Tombol Voice tidak ditemukan, dan ChatGPT tidak bisa dibawa ke depan untuk memakai pintasan Voice.",
+                           steps: ["Klik jendela ChatGPT sekali, lalu panggil Hey Laras lagi.",
+                                   "Bila memakai Stage Manager, pastikan jendela ChatGPT tidak diperkecil (minimize)."])
+        }
         await sleep(0.3)
-        LarasLog.shared.info("chatgpt", "Mengirim pintasan Voice \(config.unifiedVoiceShortcut) ke ChatGPT")
-        // Pintasan ini hanya berlaku saat jendela ChatGPT aktif, jadi dikirim ke sistem setelah ChatGPT di depan.
+        LarasLog.shared.info("chatgpt", "Mengirim pintasan Voice \(config.unifiedVoiceShortcut) ke ChatGPT (ChatGPT di depan)")
         guard sc.post() else {
             return .failed(reason: "Pintasan Voice tidak bisa dikirim.", steps: ["Cek izin Aksesibilitas Hey Laras."])
         }
         let method = "ChatGPT (pintasan \(config.unifiedVoiceShortcut))"
         lastMethod = method
-        let vDeadline = Date().addingTimeInterval(config.verifyTimeout + 2)
+        let vDeadline = Date().addingTimeInterval(config.verifyTimeout)
         while Date() < vDeadline {
             await sleep(0.5)
             if voiceActive(in: ax) { return .verified(method: method) }
         }
-        return .pressedUnverified(method: method)
+        // Pintasan tidak terbukti: tombol Voice mungkin baru muncul sekarang.
+        let saved = config.findTimeout
+        config.findTimeout = 3
+        let retry = await pressVoice(ax: ax, pid: app.processIdentifier, methodName: "ChatGPT (tombol Voice)")
+        config.findTimeout = saved
+        if case .failed = retry { return .pressedUnverified(method: method) }
+        return retry
     }
 
     private func pressVoice(ax: AXNode, pid: pid_t, methodName: String) async -> VoiceStartOutcome {
         onConnecting?()
         let deadline = Date().addingTimeInterval(config.findTimeout)
         var chosen: AXCandidate?
+        var round = 0
         while Date() < deadline {
+            if currentFlavor == .unified, round % 3 == 0 { ax.setBool("AXManualAccessibility", true) }
+            round += 1
             let roots = ax.windows.isEmpty ? [ax] : ax.windows
             var all: [AXCandidate] = []
             for w in roots { all += AXFinder.candidates(in: w, matcher: voiceMatcher, maxNodes: currentFlavor == .unified || webMode ? 12000 : 6000) }
