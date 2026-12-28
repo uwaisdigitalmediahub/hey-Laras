@@ -130,7 +130,7 @@ final class StoreTests: XCTestCase {
     func testMemoryCRUDAndSearch() throws {
         let s = try makeStore()
         let id = try s.addMemory(MemoryItem(category: "Bisnis", content: "Toko buka jam 8 pagi"))
-        try s.addMemory(MemoryItem(category: "Profil", content: "Nama saya Widi", pinned: true))
+        try s.addMemory(MemoryItem(category: "Profil", content: "Nama saya Budi", pinned: true))
         XCTAssertEqual(try s.memories().count, 2)
         XCTAssertEqual(try s.memories().first?.pinned, true)
         XCTAssertEqual(try s.memories(search: "toko").count, 1)
@@ -173,7 +173,7 @@ final class StoreTests: XCTestCase {
     }
 
     func testMemoryExchange() throws {
-        let items = [MemoryItem(category: "Bisnis", content: "Omzet target 100 juta", pinned: true), MemoryItem(category: "Profil", content: "Tinggal di Ponorogo")]
+        let items = [MemoryItem(category: "Bisnis", content: "Target bulan ini 50 pelanggan", pinned: true), MemoryItem(category: "Profil", content: "Suka kopi tanpa gula")]
         let json = try MemoryExchange.exportJSON(items)
         XCTAssertEqual(try MemoryExchange.importJSON(json).count, 2)
         let md = MemoryExchange.exportMarkdown(items)
