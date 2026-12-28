@@ -1,0 +1,52 @@
+== 1. Jalankan normal (mode aman) 25 detik, ukur CPU & RAM
+  PID  %CPU    RSS ELAPSED COMMAND
+ 4571   5.2  99872   00:25 /Users/runner/work/hey-Laras/hey-Laras/build/Hey Laras.app/Contents/MacOS/HeyLaras --safe-mode
+== 2a. Mendengarkan, jendela tertutup (standby sungguhan) 40 detik
+5083  0.0  27M
+5083  1.6  27M
+5083  3.2  28M+
+5083  1.0  28M-
+5083  1.0  28M-
+5083  1.0  28M+
+  PID  %CPU    RSS ELAPSED      TIME
+ 5083   0.4  77824   00:36   0:00.77
+== 2. Jalankan normal (mendengarkan, dashboard terbuka) 25 detik
+  PID  %CPU    RSS ELAPSED COMMAND
+ 6572   5.1 112432   00:25 /Users/runner/work/hey-Laras/hey-Laras/build/Hey Laras.app/Contents/MacOS/HeyLaras --report-after 22 /Users/runner/work/hey-Laras/hey-Laras/ci/listening-report.txt
+== 3. Tur layar
+01-dashboard.png ok
+02-wakeWord.png ok
+03-chatgpt.png ok
+04-skydive.png ok
+05-microphone.png ok
+06-voice.png ok
+07-alwaysOn.png ok
+08-aiProviders.png ok
+09-openclaw.png ok
+10-memory.png ok
+11-skills.png ok
+12-automation.png ok
+13-permissions.png ok
+14-history.png ok
+15-usage.png ok
+16-diagnostics.png ok
+99-dashboard-dark.png ok
+RAM saat tur: 64 MB
+== 4. Uji otomatisasi tombol Voice terhadap aplikasi tiruan
+build/MockChatGPT.app: replacing existing signature
+{'activeAfterEnd': 'false', 'activeAfterStart': 'true', 'bundleID': 'id.uwais.heylaras.mockchatgpt', 'deepLink': False, 'endPressed': True, 'firstStart': 'verified(method: "ChatGPT Desktop (Aksesibilitas)")', 'firstStartSeconds': 1.8220280408859253, 'found': ['Aplikasi pilihan 1.1.3 (28) di /Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app'], 'frontAfter': 'Hey Laras', 'installed': True, 'method': 'ChatGPT Desktop (Aksesibilitas)', 'resolvedBundleID': 'id.uwais.heylaras.mockchatgpt', 'resolvedPath': '/Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app', 'resolvedVersion': '1.1.3 (28)', 'secondStart': 'alreadyActive', 'selection': 'custom', 'trusted': True}
+-- dengan deep link (metode A, aplikasi tiruan menangani chatgpt://)
+{'activeAfterEnd': 'false', 'activeAfterStart': 'true', 'bundleID': 'id.uwais.heylaras.mockchatgpt', 'deepLink': True, 'endPressed': True, 'firstStart': 'verified(method: "ChatGPT Desktop (deep link)")', 'firstStartSeconds': 0.9683510065078735, 'found': ['Aplikasi pilihan 1.1.3 (28) di /Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app'], 'frontAfter': 'Hey Laras', 'installed': True, 'method': 'ChatGPT Desktop (deep link)', 'resolvedBundleID': 'id.uwais.heylaras.mockchatgpt', 'resolvedPath': '/Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app', 'resolvedVersion': '1.1.3 (28)', 'secondStart': 'alreadyActive', 'selection': 'custom', 'trusted': True}
+-- tiruan ChatGPT baru (tanpa tombol Voice; Voice lewat Control+Shift+V)
+{'activeAfterEnd': 'false', 'activeAfterStart': 'true', 'bundleID': 'id.uwais.heylaras.mockchatgpt', 'deepLink': True, 'endPressed': True, 'firstStart': 'verified(method: "ChatGPT (pintasan ctrl+shift+v)")', 'firstStartSeconds': 11.031201958656311, 'found': ['Aplikasi pilihan 1.1.3 (28) di /Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app'], 'frontAfter': 'Hey Laras', 'installed': True, 'method': 'ChatGPT (pintasan ctrl+shift+v)', 'resolvedBundleID': 'id.uwais.heylaras.mockchatgpt', 'resolvedPath': '/Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app', 'resolvedVersion': '1.1.3 (28)', 'secondStart': 'alreadyActive', 'selection': 'custom', 'trusted': True}
+-- tiruan ChatGPT baru saat aplikasi lain (TextEdit) di depan
+{'activeAfterEnd': 'false', 'activeAfterStart': 'true', 'bundleID': 'id.uwais.heylaras.mockchatgpt', 'deepLink': True, 'endPressed': True, 'firstStart': 'verified(method: "ChatGPT (pintasan ctrl+shift+v)")', 'firstStartSeconds': 11.123040080070496, 'found': ['Aplikasi pilihan 1.1.3 (28) di /Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app'], 'frontAfter': 'Hey Laras', 'frontBefore': 'TextEdit', 'heyLarasActiveBefore': False, 'installed': True, 'method': 'ChatGPT (pintasan ctrl+shift+v)', 'resolvedBundleID': 'id.uwais.heylaras.mockchatgpt', 'resolvedPath': '/Users/runner/work/hey-Laras/hey-Laras/build/MockChatGPT.app', 'resolvedVersion': '1.1.3 (28)', 'secondStart': 'alreadyActive', 'selection': 'custom', 'trusted': True}
+== 4b. Uji otomatisasi terhadap ChatGPT Desktop asli (belum login)
+/Applications/ChatGPT Classic.app
+/Applications/ChatGPT.app
+-- pilihan Otomatis (harus memilih ChatGPT baru)
+{'activeAfterEnd': 'false', 'activeAfterStart': 'false', 'bundleID': 'auto', 'deepLink': True, 'endPressed': False, 'firstStart': 'pressedUnverified(method: "ChatGPT (pintasan ctrl+shift+v)")', 'firstStartSeconds': 22.59863805770874, 'found': ['ChatGPT baru 26.1218.51550 (48034) di /Applications/ChatGPT.app', 'ChatGPT Classic 1.2026.183 (1783607847) di /Applications/ChatGPT Classic.app'], 'frontAfter': 'ChatGPT', 'installed': True, 'method': 'ChatGPT (pintasan ctrl+shift+v)', 'resolvedBundleID': 'com.openai.codex', 'resolvedPath': '/Applications/ChatGPT.app', 'resolvedVersion': '26.1218.51550 (48034)', 'secondStart': 'pressedUnverified(method: "ChatGPT (pintasan ctrl+shift+v)")', 'selection': 'auto', 'trusted': True}
+-- ChatGPT Classic
+{'activeAfterEnd': 'false', 'activeAfterStart': 'false', 'bundleID': 'com.openai.chat', 'deepLink': True, 'endPressed': True, 'firstStart': 'failed(reason: "Tombol Voice Conversation tidak ditemukan di jendela ChatGPT.", steps: ["Pastikan akun ChatGPT sudah login dan fitur Voice tersedia di versi ini.", "Buka Diagnostik > Pindai UI ChatGPT untuk melihat label tombol, lalu sesuaikan pola label di halaman ChatGPT Voice."])', 'firstStartSeconds': 15.713894009590149, 'found': ['ChatGPT Classic 1.2026.183 (1783607847) di /Applications/ChatGPT Classic.app'], 'frontAfter': 'ChatGPT', 'installed': True, 'method': '', 'resolvedBundleID': 'com.openai.chat', 'resolvedPath': '/Applications/ChatGPT Classic.app', 'resolvedVersion': '1.2026.183 (1783607847)', 'secondStart': 'failed(reason: "Tombol Voice Conversation tidak ditemukan di jendela ChatGPT.", steps: ["Pastikan akun ChatGPT sudah login dan fitur Voice tersedia di versi ini.", "Buka Diagnostik > Pindai UI ChatGPT untuk melihat label tombol, lalu sesuaikan pola label di halaman ChatGPT Voice."])', 'selection': 'custom', 'trusted': True}
+== 5. (dilewati: uji wake word penuh hanya saat full_tests)
+== selesai

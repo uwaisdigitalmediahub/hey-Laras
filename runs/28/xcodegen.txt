@@ -1,0 +1,34 @@
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/hey-Laras/hey-Laras/HeyLaras.xcodeproj
+
+ExtractAppIntentsMetadata (in target 'HeyLaras' from project 'HeyLaras')
+    cd /Users/runner/work/hey-Laras/hey-Laras
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Hey_Laras --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk --xcode-version 16F6 --platform-family macOS --deployment-target 14.0 --bundle-identifier id.uwais.heylaras --output /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/Resources --target-triple arm64-apple-macos14.0 --binary-file /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/MacOS/Hey\ Laras --dependency-file /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Intermediates.noindex/HeyLaras.build/Debug/HeyLaras.build/Objects-normal/arm64/Hey\ Laras_dependency_info.dat --stringsdata-file /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Intermediates.noindex/HeyLaras.build/Debug/HeyLaras.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Intermediates.noindex/HeyLaras.build/Debug/HeyLaras.build/Objects-normal/arm64/Hey\ Laras.SwiftFileList --metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Intermediates.noindex/HeyLaras.build/Debug/HeyLaras.build/Hey\ Laras.DependencyMetadataFileList --static-metadata-file-list /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Intermediates.noindex/HeyLaras.build/Debug/HeyLaras.build/Hey\ Laras.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Intermediates.noindex/HeyLaras.build/Debug/HeyLaras.build/Objects-normal/arm64/Hey\ Laras.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-28 04:28:59.313 appintentsmetadataprocessor[2006:9987] Starting appintentsmetadataprocessor export
+2026-12-28 04:28:59.314 appintentsmetadataprocessor[2006:9987] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app (in target 'HeyLaras' from project 'HeyLaras')
+    cd /Users/runner/work/hey-Laras/hey-Laras
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/MacOS/Hey\ Laras.debug.dylib --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/Frameworks --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/PlugIns --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/Library/SystemExtensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/Extensions --scan-folder /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/HeyLarasCore.framework --platform macosx --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app/Contents/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Intermediates.noindex/HeyLaras.build/Debug/HeyLaras.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app (in target 'HeyLaras' from project 'HeyLaras')
+    cd /Users/runner/work/hey-Laras/hey-Laras
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app (in target 'HeyLaras' from project 'HeyLaras')
+    cd /Users/runner/work/hey-Laras/hey-Laras
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app -no-validate-extension -infoplist-subpath Contents/Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app (in target 'HeyLaras' from project 'HeyLaras')
+    cd /Users/runner/work/hey-Laras/hey-Laras
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app
+
+RegisterWithLaunchServices /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app (in target 'HeyLaras' from project 'HeyLaras')
+    cd /Users/runner/work/hey-Laras/hey-Laras
+    /System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -f -R -trusted /Users/runner/Library/Developer/Xcode/DerivedData/HeyLaras-eozumifphsrzzvdnysriemoqmuvo/Build/Products/Debug/Hey\ Laras.app
+
+** BUILD SUCCEEDED **
+

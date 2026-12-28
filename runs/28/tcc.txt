@@ -1,0 +1,19 @@
+Bundle: id.uwais.heylaras
+Requirement: 
+error: invalid or corrupted code requirement(s)
+Requirement syntax error(s):
+line 2:1: unexpected end of file
+System Integrity Protection status: disabled.
+OK kTCCServiceMicrophone -> /Users/runner/Library/Application Support/com.apple.TCC/TCC.db
+OK kTCCServiceMicrophone -> /Library/Application Support/com.apple.TCC/TCC.db
+OK kTCCServiceSpeechRecognition -> /Users/runner/Library/Application Support/com.apple.TCC/TCC.db
+OK kTCCServiceSpeechRecognition -> /Library/Application Support/com.apple.TCC/TCC.db
+OK kTCCServiceAccessibility -> /Library/Application Support/com.apple.TCC/TCC.db
+OK kTCCServiceAccessibility -> /Users/runner/Library/Application Support/com.apple.TCC/TCC.db
+kTCCServiceMicrophone|id.uwais.heylaras|2
+kTCCServiceSpeechRecognition|id.uwais.heylaras|2
+kTCCServiceAccessibility|id.uwais.heylaras|2
+kTCCServiceMicrophone|id.uwais.heylaras|2
+kTCCServiceSpeechRecognition|id.uwais.heylaras|2
+kTCCServiceAccessibility|id.uwais.heylaras|2
+1

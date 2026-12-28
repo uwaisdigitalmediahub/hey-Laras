@@ -1,0 +1,4 @@
+  PID  %CPU    RSS ELAPSED COMMAND
+ 6572   5.1 112432   00:25 /Users/runner/work/hey-Laras/hey-Laras/build/Hey Laras.app/Contents/MacOS/HeyLaras --report-after 22 /Users/runner/work/hey-Laras/hey-Laras/ci/listening-report.txt
+PID   %CPU MEM
+6572  6.3  47M

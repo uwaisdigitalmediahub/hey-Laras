@@ -1,0 +1,4 @@
+  PID  %CPU    RSS ELAPSED COMMAND
+ 4571   5.2  99872   00:25 /Users/runner/work/hey-Laras/hey-Laras/build/Hey Laras.app/Contents/MacOS/HeyLaras --safe-mode
+PID   %CPU MEM
+4571  1.7  43M

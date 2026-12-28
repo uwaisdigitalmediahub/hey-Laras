@@ -1,0 +1,18 @@
+01-dashboard.png ok
+02-wakeWord.png ok
+03-chatgpt.png ok
+04-skydive.png ok
+05-microphone.png ok
+06-voice.png ok
+07-alwaysOn.png ok
+08-aiProviders.png ok
+09-openclaw.png ok
+10-memory.png ok
+11-skills.png ok
+12-automation.png ok
+13-permissions.png ok
+14-history.png ok
+15-usage.png ok
+16-diagnostics.png ok
+99-dashboard-dark.png ok
+RAM saat tur: 64 MB

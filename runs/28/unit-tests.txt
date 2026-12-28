@@ -1,0 +1,1258 @@
+Building for debugging...
+[0/12] /Users/runner/work/hey-Laras/hey-Laras/.build/arm64-apple-macosx/debug/HeyLarasPackageTests.derived/runner.swift
+[0/12] Write sources
+[5/12] Write HeyLaras-entitlement.plist
+[6/12] Write swift-version--79AA4F9932D1E87A.txt
+[8/29] Emitting module HeyLarasCore
+[9/36] Compiling HeyLarasCore SQLiteDB.swift
+[10/36] Compiling HeyLarasCore LarasLog.swift
+[11/36] Compiling HeyLarasCore SystemServices.swift
+[12/36] Compiling HeyLarasCore VoiceActivityDetector.swift
+[13/36] Compiling HeyLarasCore WakeLanguageModel.swift
+[14/36] Compiling HeyLarasCore WakeWordDetector.swift
+[15/36] Compiling HeyLarasCore WakeWordMatcher.swift
+[16/36] Compiling HeyLarasCore LarasAssistant.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[17/36] Compiling HeyLarasCore LarasEngine.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[18/36] Compiling HeyLarasCore AppSettings.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[19/36] Compiling HeyLarasCore LarasState.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[20/36] Compiling HeyLarasCore OpenClaw.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[21/36] Compiling HeyLarasCore SpeechListener.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[22/36] Compiling HeyLarasCore Keychain.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[23/36] Compiling HeyLarasCore LarasStore.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:57:21: warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+    |                    `- note: class 'SpeechListener' does not conform to the 'Sendable' protocol
+  8 |     public struct Options {
+  9 |         public var localeID = "id-ID"
+    :
+ 55 |                     guard !done else { return }
+ 56 |                     done = true
+ 57 |                     self.capture.stop()
+    |                     `- warning: capture of 'self' with non-sendable type 'SpeechListener' in a '@Sendable' closure
+ 58 |                     self.task?.cancel()
+ 59 |                     self.task = nil
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:21: warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                     `- warning: capture of 'req' with non-sendable type 'SFSpeechAudioBufferRecognitionRequest' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Speech.framework/Headers/SFSpeechRecognitionRequest.h:59:12: note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+57 | // A request to recognize speech from arbitrary audio buffers
+58 | API_AVAILABLE(ios(10.0), macos(10.15), tvos(18))
+59 | @interface SFSpeechAudioBufferRecognitionRequest : SFSpeechRecognitionRequest
+   |            `- note: class 'SFSpeechAudioBufferRecognitionRequest' does not conform to the 'Sendable' protocol
+60 | 
+61 | // Preferred audio format for optimal speech recognition
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  1 | import Foundation
+  2 | import AVFoundation
+  3 | import Speech
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Speech'
+  4 | 
+  5 | /// Mendengarkan satu ucapan untuk mode AI internal (speech-to-text).
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:82:32: warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 80 |                 self.queue.async {
+ 81 |                     guard !done else { return }
+ 82 |                     req.append(copy)
+    |                                `- warning: capture of 'copy' with non-sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+ 83 |                     let ms = Double(copy.frameLength) / copy.format.sampleRate * 1000
+ 84 |                     let level = AudioCapture.levelDB(copy)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 65 | */
+ 66 | API_AVAILABLE(macos(10.10), ios(8.0), watchos(2.0), tvos(9.0))
+ 67 | @interface AVAudioPCMBuffer : AVAudioBuffer
+    |            `- note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+ 68 | 
+ 69 | /*!	@method initWithPCMFormat:frameCapacity:
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  1 | import Foundation
+  2 | import AVFoundation
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+  3 | import Speech
+  4 | 
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:86:28: warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 84 |                     let level = AudioCapture.levelDB(copy)
+ 85 |                     DispatchQueue.main.async { onLevel(level) }
+ 86 |                     switch vad.process(levelDB: level, durationMs: ms) {
+    |                            `- warning: capture of 'vad' with non-sendable type 'VoiceActivityDetector' in a '@Sendable' closure
+ 87 |                     case .speechStarted: heardSpeech = true
+ 88 |                     case .speechEnded: req.endAudio()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/VoiceActivityDetector.swift:8:20: note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  6 | /// Dipakai sebagai gerbang: pengenal ucapan hanya berjalan saat ada suara,
+  7 | /// sehingga CPU saat standby tetap rendah.
+  8 | public final class VoiceActivityDetector {
+    |                    `- note: class 'VoiceActivityDetector' does not conform to the 'Sendable' protocol
+  9 |     public private(set) var noiseFloorDB: Float
+ 10 |     public private(set) var isSpeaking = false
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Speech/SpeechListener.swift:92:50: warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+  6 | /// Bawaan: hanya pengenalan lokal. Pengenalan di server Apple hanya dipakai bila pengguna mengizinkan.
+  7 | public final class SpeechListener {
+  8 |     public struct Options {
+    |                   `- note: consider making struct 'Options' conform to the 'Sendable' protocol
+  9 |         public var localeID = "id-ID"
+ 10 |         public var allowServer = false
+    :
+ 90 |                     }
+ 91 |                     let elapsed = Date().timeIntervalSince(start)
+ 92 |                     if !heardSpeech && elapsed > o.noSpeechTimeout { finish(.success(nil)) }
+    |                                                  `- warning: capture of 'o' with non-sendable type 'SpeechListener.Options' in a '@Sendable' closure
+ 93 |                     if elapsed > o.maxSeconds { req.endAudio() }
+ 94 |                 }
+[24/36] Compiling HeyLarasCore AIProviders.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[25/36] Compiling HeyLarasCore AudioCapture.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[26/36] Compiling HeyLarasCore AudioDevices.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[27/36] Compiling HeyLarasCore Automation.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[28/36] Compiling HeyLarasCore AXHelper.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[29/36] Compiling HeyLarasCore ChatGPTController.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[30/36] Compiling HeyLarasCore KeyShortcut.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[31/36] Compiling HeyLarasCore CommandParser.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/Audio/AudioDevices.swift:22:75: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 20 |         var v = value
+ 21 |         var size = UInt32(MemoryLayout<T>.size)
+ 22 |         let status = AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &v)
+    |                                                                           `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'T'; this is likely incorrect because 'T' may contain an object reference.
+ 23 |         return status == noErr ? v : value
+ 24 |     }
+[32/49] Compiling HeyLaras HeyLarasApp.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:115:42: warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+113 |                         let feedErr: String? = await withCheckedContinuation { c in
+114 |                             DispatchQueue.global().async {
+115 |                                 do { try det.feed(fileURL: f, realtimeFactor: 1.0); c.resume(returning: nil) }
+    |                                          `- warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+116 |                                 catch { c.resume(returning: error.localizedDescription) }
+117 |                             }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/WakeWordDetector.swift:11:20: note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+  9 | ///    jadi audio tidak dikirim ke cloud.
+ 10 | /// 3. Teks dicocokkan dengan `WakeWordMatcher`.
+ 11 | public final class WakeWordDetector {
+    |                    `- note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+ 12 |     public struct Config {
+ 13 |         public var localeID: String
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  1 | import SwiftUI
+  2 | import AppKit
+  3 | import HeyLarasCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  4 | import AVFoundation
+  5 | 
+[33/49] Compiling HeyLaras MenuBarContent.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:115:42: warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+113 |                         let feedErr: String? = await withCheckedContinuation { c in
+114 |                             DispatchQueue.global().async {
+115 |                                 do { try det.feed(fileURL: f, realtimeFactor: 1.0); c.resume(returning: nil) }
+    |                                          `- warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+116 |                                 catch { c.resume(returning: error.localizedDescription) }
+117 |                             }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/WakeWordDetector.swift:11:20: note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+  9 | ///    jadi audio tidak dikirim ke cloud.
+ 10 | /// 3. Teks dicocokkan dengan `WakeWordMatcher`.
+ 11 | public final class WakeWordDetector {
+    |                    `- note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+ 12 |     public struct Config {
+ 13 |         public var localeID: String
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  1 | import SwiftUI
+  2 | import AppKit
+  3 | import HeyLarasCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  4 | import AVFoundation
+  5 | 
+[34/49] Compiling HeyLaras MockChatGPT.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:115:42: warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+113 |                         let feedErr: String? = await withCheckedContinuation { c in
+114 |                             DispatchQueue.global().async {
+115 |                                 do { try det.feed(fileURL: f, realtimeFactor: 1.0); c.resume(returning: nil) }
+    |                                          `- warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+116 |                                 catch { c.resume(returning: error.localizedDescription) }
+117 |                             }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/WakeWordDetector.swift:11:20: note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+  9 | ///    jadi audio tidak dikirim ke cloud.
+ 10 | /// 3. Teks dicocokkan dengan `WakeWordMatcher`.
+ 11 | public final class WakeWordDetector {
+    |                    `- note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+ 12 |     public struct Config {
+ 13 |         public var localeID: String
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  1 | import SwiftUI
+  2 | import AppKit
+  3 | import HeyLarasCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  4 | import AVFoundation
+  5 | 
+[35/49] Compiling HeyLaras Tour.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:115:42: warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+113 |                         let feedErr: String? = await withCheckedContinuation { c in
+114 |                             DispatchQueue.global().async {
+115 |                                 do { try det.feed(fileURL: f, realtimeFactor: 1.0); c.resume(returning: nil) }
+    |                                          `- warning: capture of 'det' with non-sendable type 'WakeWordDetector' in a '@Sendable' closure
+116 |                                 catch { c.resume(returning: error.localizedDescription) }
+117 |                             }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLarasCore/WakeWord/WakeWordDetector.swift:11:20: note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+  9 | ///    jadi audio tidak dikirim ke cloud.
+ 10 | /// 3. Teks dicocokkan dengan `WakeWordMatcher`.
+ 11 | public final class WakeWordDetector {
+    |                    `- note: class 'WakeWordDetector' does not conform to the 'Sendable' protocol
+ 12 |     public struct Config {
+ 13 |         public var localeID: String
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Tour.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  1 | import SwiftUI
+  2 | import AppKit
+  3 | import HeyLarasCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HeyLarasCore'
+  4 | import AVFoundation
+  5 | 
+[36/49] Compiling HeyLarasCoreTests AssistantTests.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:49:36: warning: result of 'try?' is unused
+ 47 |         .sheet(item: $editing) { m in
+ 48 |             MemoryEditor(item: m) { saved in
+ 49 |                 if saved.id == 0 { try? assistant.store?.addMemory(saved) } else { try? assistant.store?.updateMemory(saved) }
+    |                                    `- warning: result of 'try?' is unused
+ 50 |                 editing = nil; load()
+ 51 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:81:25: warning: result of 'try?' is unused
+ 79 |             list = MemoryExchange.importMarkdown(String(data: data, encoding: .utf8) ?? "")
+ 80 |         }
+ 81 |         for m in list { try? assistant.store?.addMemory(MemoryItem(category: m.category, content: m.content, pinned: m.pinned)) }
+    |                         `- warning: result of 'try?' is unused
+ 82 |         message = "Diimpor \(list.count) memori."
+ 83 |         load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:150:36: warning: result of 'try?' is unused
+148 |         .sheet(item: $editing) { s in
+149 |             SkillEditor(skill: s) { saved in
+150 |                 if saved.id == 0 { try? assistant.store?.addSkill(saved) } else { try? assistant.store?.updateSkill(saved) }
+    |                                    `- warning: result of 'try?' is unused
+151 |                 editing = nil; load()
+152 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:173:43: warning: result of 'try?' is unused
+171 |         do {
+172 |             let list = try MemoryExchange.importSkills(d)
+173 |             for var s in list { s.id = 0; try? assistant.store?.addSkill(s) }
+    |                                           `- warning: result of 'try?' is unused
+174 |             message = "Diimpor \(list.count) skill."
+175 |             load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:293:36: warning: result of 'try?' is unused
+291 |         .sheet(item: $editing) { w in
+292 |             WorkflowEditor(workflow: w) { saved in
+293 |                 if saved.id == 0 { try? assistant.store?.addWorkflow(saved) } else { try? assistant.store?.updateWorkflow(saved) }
+    |                                    `- warning: result of 'try?' is unused
+294 |                 editing = nil; load()
+295 |             } cancel: { editing = nil }
+[37/49] Compiling HeyLarasCoreTests ChatGPTAppTests.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:49:36: warning: result of 'try?' is unused
+ 47 |         .sheet(item: $editing) { m in
+ 48 |             MemoryEditor(item: m) { saved in
+ 49 |                 if saved.id == 0 { try? assistant.store?.addMemory(saved) } else { try? assistant.store?.updateMemory(saved) }
+    |                                    `- warning: result of 'try?' is unused
+ 50 |                 editing = nil; load()
+ 51 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:81:25: warning: result of 'try?' is unused
+ 79 |             list = MemoryExchange.importMarkdown(String(data: data, encoding: .utf8) ?? "")
+ 80 |         }
+ 81 |         for m in list { try? assistant.store?.addMemory(MemoryItem(category: m.category, content: m.content, pinned: m.pinned)) }
+    |                         `- warning: result of 'try?' is unused
+ 82 |         message = "Diimpor \(list.count) memori."
+ 83 |         load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:150:36: warning: result of 'try?' is unused
+148 |         .sheet(item: $editing) { s in
+149 |             SkillEditor(skill: s) { saved in
+150 |                 if saved.id == 0 { try? assistant.store?.addSkill(saved) } else { try? assistant.store?.updateSkill(saved) }
+    |                                    `- warning: result of 'try?' is unused
+151 |                 editing = nil; load()
+152 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:173:43: warning: result of 'try?' is unused
+171 |         do {
+172 |             let list = try MemoryExchange.importSkills(d)
+173 |             for var s in list { s.id = 0; try? assistant.store?.addSkill(s) }
+    |                                           `- warning: result of 'try?' is unused
+174 |             message = "Diimpor \(list.count) skill."
+175 |             load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:293:36: warning: result of 'try?' is unused
+291 |         .sheet(item: $editing) { w in
+292 |             WorkflowEditor(workflow: w) { saved in
+293 |                 if saved.id == 0 { try? assistant.store?.addWorkflow(saved) } else { try? assistant.store?.updateWorkflow(saved) }
+    |                                    `- warning: result of 'try?' is unused
+294 |                 editing = nil; load()
+295 |             } cancel: { editing = nil }
+[38/49] Compiling HeyLaras DashboardView.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:49:36: warning: result of 'try?' is unused
+ 47 |         .sheet(item: $editing) { m in
+ 48 |             MemoryEditor(item: m) { saved in
+ 49 |                 if saved.id == 0 { try? assistant.store?.addMemory(saved) } else { try? assistant.store?.updateMemory(saved) }
+    |                                    `- warning: result of 'try?' is unused
+ 50 |                 editing = nil; load()
+ 51 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:81:25: warning: result of 'try?' is unused
+ 79 |             list = MemoryExchange.importMarkdown(String(data: data, encoding: .utf8) ?? "")
+ 80 |         }
+ 81 |         for m in list { try? assistant.store?.addMemory(MemoryItem(category: m.category, content: m.content, pinned: m.pinned)) }
+    |                         `- warning: result of 'try?' is unused
+ 82 |         message = "Diimpor \(list.count) memori."
+ 83 |         load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:150:36: warning: result of 'try?' is unused
+148 |         .sheet(item: $editing) { s in
+149 |             SkillEditor(skill: s) { saved in
+150 |                 if saved.id == 0 { try? assistant.store?.addSkill(saved) } else { try? assistant.store?.updateSkill(saved) }
+    |                                    `- warning: result of 'try?' is unused
+151 |                 editing = nil; load()
+152 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:173:43: warning: result of 'try?' is unused
+171 |         do {
+172 |             let list = try MemoryExchange.importSkills(d)
+173 |             for var s in list { s.id = 0; try? assistant.store?.addSkill(s) }
+    |                                           `- warning: result of 'try?' is unused
+174 |             message = "Diimpor \(list.count) skill."
+175 |             load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:293:36: warning: result of 'try?' is unused
+291 |         .sheet(item: $editing) { w in
+292 |             WorkflowEditor(workflow: w) { saved in
+293 |                 if saved.id == 0 { try? assistant.store?.addWorkflow(saved) } else { try? assistant.store?.updateWorkflow(saved) }
+    |                                    `- warning: result of 'try?' is unused
+294 |                 editing = nil; load()
+295 |             } cancel: { editing = nil }
+[39/49] Compiling HeyLaras ManagerViews.swift
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:49:36: warning: result of 'try?' is unused
+ 47 |         .sheet(item: $editing) { m in
+ 48 |             MemoryEditor(item: m) { saved in
+ 49 |                 if saved.id == 0 { try? assistant.store?.addMemory(saved) } else { try? assistant.store?.updateMemory(saved) }
+    |                                    `- warning: result of 'try?' is unused
+ 50 |                 editing = nil; load()
+ 51 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:81:25: warning: result of 'try?' is unused
+ 79 |             list = MemoryExchange.importMarkdown(String(data: data, encoding: .utf8) ?? "")
+ 80 |         }
+ 81 |         for m in list { try? assistant.store?.addMemory(MemoryItem(category: m.category, content: m.content, pinned: m.pinned)) }
+    |                         `- warning: result of 'try?' is unused
+ 82 |         message = "Diimpor \(list.count) memori."
+ 83 |         load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:150:36: warning: result of 'try?' is unused
+148 |         .sheet(item: $editing) { s in
+149 |             SkillEditor(skill: s) { saved in
+150 |                 if saved.id == 0 { try? assistant.store?.addSkill(saved) } else { try? assistant.store?.updateSkill(saved) }
+    |                                    `- warning: result of 'try?' is unused
+151 |                 editing = nil; load()
+152 |             } cancel: { editing = nil }
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:173:43: warning: result of 'try?' is unused
+171 |         do {
+172 |             let list = try MemoryExchange.importSkills(d)
+173 |             for var s in list { s.id = 0; try? assistant.store?.addSkill(s) }
+    |                                           `- warning: result of 'try?' is unused
+174 |             message = "Diimpor \(list.count) skill."
+175 |             load()
+
+/Users/runner/work/hey-Laras/hey-Laras/Sources/HeyLaras/Views/ManagerViews.swift:293:36: warning: result of 'try?' is unused
+291 |         .sheet(item: $editing) { w in
+292 |             WorkflowEditor(workflow: w) { saved in
+293 |                 if saved.id == 0 { try? assistant.store?.addWorkflow(saved) } else { try? assistant.store?.updateWorkflow(saved) }
+    |                                    `- warning: result of 'try?' is unused
+294 |                 editing = nil; load()
+295 |             } cancel: { editing = nil }
+[40/49] Emitting module HeyLaras
+[41/53] Compiling HeyLarasCoreTests CommandTests.swift
+[44/54] Emitting module HeyLarasCoreTests
+[45/54] Compiling HeyLarasCoreTests WakeWordTests.swift
+[46/56] Compiling HeyLaras MicrophoneView.swift
+[47/56] Compiling HeyLaras RootView.swift
+[48/56] Compiling HeyLaras SystemViews.swift
+[49/56] Compiling HeyLaras WakeWordView.swift
+[49/56] Write Objects.LinkFileList
+[51/56] Emitting module HeyLarasPackageTests
+[52/56] Compiling HeyLarasPackageTests runner.swift
+[52/56] Write Objects.LinkFileList
+[53/56] Linking HeyLaras
+[54/56] Applying HeyLaras
+[55/56] Linking HeyLarasPackageTests
+Build complete! (18.34s)
+Test Suite 'All tests' started at 2026-12-28 04:28:00.078.
+Test Suite 'HeyLarasPackageTests.xctest' started at 2026-12-28 04:28:00.078.
+Test Suite 'AIClientTests' started at 2026-12-28 04:28:00.078.
+Test Case '-[HeyLarasCoreTests.AIClientTests testCostAndSpeakable]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testCostAndSpeakable]' passed (0.006 seconds).
+Test Case '-[HeyLarasCoreTests.AIClientTests testGeminiRequestAndUsage]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testGeminiRequestAndUsage]' passed (0.004 seconds).
+Test Case '-[HeyLarasCoreTests.AIClientTests testHTTPErrorsAreReadable]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testHTTPErrorsAreReadable]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.AIClientTests testListModels]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testListModels]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.AIClientTests testOllamaNeedsNoKey]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testOllamaNeedsNoKey]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.AIClientTests testOpenAICompatibleChat]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testOpenAICompatibleChat]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.AIClientTests testOpenClawUsesAgentAndSession]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testOpenClawUsesAgentAndSession]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.AIClientTests testPaidProviderNeedsConsent]' started.
+Test Case '-[HeyLarasCoreTests.AIClientTests testPaidProviderNeedsConsent]' passed (0.000 seconds).
+Test Suite 'AIClientTests' passed at 2026-12-28 04:28:00.092.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'AutomationTests' started at 2026-12-28 04:28:00.092.
+Test Case '-[HeyLarasCoreTests.AutomationTests testConfirmationPolicy]' started.
+Test Case '-[HeyLarasCoreTests.AutomationTests testConfirmationPolicy]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.AutomationTests testOpenClawConfigHints]' started.
+Test Case '-[HeyLarasCoreTests.AutomationTests testOpenClawConfigHints]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.AutomationTests testProviderSettingsSubscript]' started.
+Test Case '-[HeyLarasCoreTests.AutomationTests testProviderSettingsSubscript]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.AutomationTests testWorkflowParse]' started.
+Test Case '-[HeyLarasCoreTests.AutomationTests testWorkflowParse]' passed (0.001 seconds).
+Test Suite 'AutomationTests' passed at 2026-12-28 04:28:00.093.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ChatGPTAppTests' started at 2026-12-28 04:28:00.093.
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testCustomSelectionWithEmptyBundleFindsNothing]' started.
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testCustomSelectionWithEmptyBundleFindsNothing]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testOldSettingsDefaultToAutomaticSelection]' started.
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testOldSettingsDefaultToAutomaticSelection]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testUnifiedMatchersIgnoreDictationAndEnd]' started.
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testUnifiedMatchersIgnoreDictationAndEnd]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testUnifiedVoiceShortcutParses]' started.
+Test Case '-[HeyLarasCoreTests.ChatGPTAppTests testUnifiedVoiceShortcutParses]' passed (0.000 seconds).
+Test Suite 'ChatGPTAppTests' passed at 2026-12-28 04:28:00.096.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'CommandParserTests' started at 2026-12-28 04:28:00.096.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testApps]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testApps]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testEmptyOpensChatGPT]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testEmptyOpensChatGPT]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testFreeQuestion]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testFreeQuestion]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testInfo]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testInfo]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testNotesFilesShortcuts]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testNotesFilesShortcuts]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testOpenClaw]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testOpenClaw]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testProviders]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testProviders]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testRemember]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testRemember]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testReminder]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testReminder]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testSkydive]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testSkydive]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testStandby]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testStandby]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testTeachSkill]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testTeachSkill]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testVolume]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testVolume]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.CommandParserTests testWebsite]' started.
+Test Case '-[HeyLarasCoreTests.CommandParserTests testWebsite]' passed (0.000 seconds).
+Test Suite 'CommandParserTests' passed at 2026-12-28 04:28:00.100.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ShortcutAndSettingsTests' started at 2026-12-28 04:28:00.100.
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testDefaultsAreSafe]' started.
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testDefaultsAreSafe]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testLabelMatcher]' started.
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testLabelMatcher]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testRedaction]' started.
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testRedaction]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testSettingsMergeKeepsOldValuesAndAddsDefaults]' started.
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testSettingsMergeKeepsOldValuesAndAddsDefaults]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testSettingsRoundTrip]' started.
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testSettingsRoundTrip]' passed (0.003 seconds).
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testShortcutParse]' started.
+Test Case '-[HeyLarasCoreTests.ShortcutAndSettingsTests testShortcutParse]' passed (0.000 seconds).
+Test Suite 'ShortcutAndSettingsTests' passed at 2026-12-28 04:28:00.104.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'StateMachineTests' started at 2026-12-28 04:28:00.104.
+Test Case '-[HeyLarasCoreTests.StateMachineTests testHappyPath]' started.
+Test Case '-[HeyLarasCoreTests.StateMachineTests testHappyPath]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.StateMachineTests testInvalid]' started.
+Test Case '-[HeyLarasCoreTests.StateMachineTests testInvalid]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.StateMachineTests testRecoveryAlwaysAllowed]' started.
+Test Case '-[HeyLarasCoreTests.StateMachineTests testRecoveryAlwaysAllowed]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.StateMachineTests testWakeWordOnlyInIdleStates]' started.
+Test Case '-[HeyLarasCoreTests.StateMachineTests testWakeWordOnlyInIdleStates]' passed (0.000 seconds).
+Test Suite 'StateMachineTests' passed at 2026-12-28 04:28:00.105.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'StoreTests' started at 2026-12-28 04:28:00.105.
+Test Case '-[HeyLarasCoreTests.StoreTests testHistoryUsageWorkflowAndWipe]' started.
+Test Case '-[HeyLarasCoreTests.StoreTests testHistoryUsageWorkflowAndWipe]' passed (0.015 seconds).
+Test Case '-[HeyLarasCoreTests.StoreTests testMemoryCRUDAndSearch]' started.
+Test Case '-[HeyLarasCoreTests.StoreTests testMemoryCRUDAndSearch]' passed (0.007 seconds).
+Test Case '-[HeyLarasCoreTests.StoreTests testMemoryExchange]' started.
+Test Case '-[HeyLarasCoreTests.StoreTests testMemoryExchange]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.StoreTests testSkills]' started.
+Test Case '-[HeyLarasCoreTests.StoreTests testSkills]' passed (0.004 seconds).
+Test Suite 'StoreTests' passed at 2026-12-28 04:28:00.132.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+Test Suite 'VADTests' started at 2026-12-28 04:28:00.132.
+Test Case '-[HeyLarasCoreTests.VADTests testConstantLoudNoiseDoesNotBlockDetection]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testConstantLoudNoiseDoesNotBlockDetection]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.VADTests testDetectsSpeechAndSilence]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testDetectsSpeechAndSilence]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.VADTests testNoiseFloorAdapts]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testNoiseFloorAdapts]' passed (0.001 seconds).
+Test Case '-[HeyLarasCoreTests.VADTests testNormalSpeechWithPausesKeepsLowFloor]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testNormalSpeechWithPausesKeepsLowFloor]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.VADTests testRingBuffer]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testRingBuffer]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.VADTests testRMS]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testRMS]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.VADTests testSensitivityLowersThreshold]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testSensitivityLowersThreshold]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.VADTests testShortClickIgnored]' started.
+Test Case '-[HeyLarasCoreTests.VADTests testShortClickIgnored]' passed (0.000 seconds).
+Test Suite 'VADTests' passed at 2026-12-28 04:28:00.135.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'WakeWordMatcherTests' started at 2026-12-28 04:28:00.135.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testAliases]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testAliases]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testBareLarasOnlyAtStart]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testBareLarasOnlyAtStart]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testBasicPhrases]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testBasicPhrases]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testCustomWakeWord]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testCustomWakeWord]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testDisabledPhrase]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testDisabledPhrase]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testGreetingFarFromStartIsIgnored]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testGreetingFarFromStartIsIgnored]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testHighSensitivityFuzzy]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testHighSensitivityFuzzy]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testJoinedGreetingAndName]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testJoinedGreetingAndName]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testNormalize]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testNormalize]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testRejectsOrdinarySpeech]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testRejectsOrdinarySpeech]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testRemainder]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testRemainder]' passed (0.000 seconds).
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testWeakNamesNeedGreeting]' started.
+Test Case '-[HeyLarasCoreTests.WakeWordMatcherTests testWeakNamesNeedGreeting]' passed (0.000 seconds).
+Test Suite 'WakeWordMatcherTests' passed at 2026-12-28 04:28:00.137.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'HeyLarasPackageTests.xctest' passed at 2026-12-28 04:28:00.137.
+	 Executed 64 tests, with 0 failures (0 unexpected) in 0.056 (0.059) seconds
+Test Suite 'All tests' passed at 2026-12-28 04:28:00.137.
+	 Executed 64 tests, with 0 failures (0 unexpected) in 0.056 (0.059) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.

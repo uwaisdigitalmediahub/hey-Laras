@@ -1,0 +1,19 @@
+Hey Laras 1.1.3 (28)
+macOS: Versi 15.8.3 (Build 24H241)
+Status: Berhenti
+Izin mikrofon: Diizinkan, pengenalan ucapan: Diizinkan, aksesibilitas: Diizinkan
+Pengenal ucapan id-ID: tersedia=true, lokal=false; dipakai: -
+Bahasa lokal tersedia: en-ID, en-PH, en-SA, en-US
+Model bahasa khusus wake word: tidak aktif
+Dikte macOS: aktif
+Mikrofon aktif: tidak
+Perangkat input: Apple Virtual Sound Device [Bawaan]; Null Audio Device [Virtual]
+ChatGPT Desktop: ChatGPT baru com.openai.codex 26.1218.51550 (48034) di /Applications/ChatGPT.app berjalan=false
+Wake word: sesi pengenalan: 0 (tanpa wake word 0), bahasa id-ID, lantai kebisingan -60 dBFS, ambang -48 dBFS, bicara: tidak, sesi aktif: tidak
+Aplikasi ChatGPT lain: ChatGPT Classic 1.2026.183 (1783607847) di /Applications/ChatGPT Classic.app
+Skema URL ChatGPT: codex
+Always On: false, buka saat login: Tidak ditemukan (pindahkan Hey Laras ke folder Applications)
+CPU: 9.8%, RAM: 56 MB
+
+== Log ==
+2026-12-28T04:31:44Z [INFO] app: Hey Laras dimulai (macOS Versi 15.8.3 (Build 24H241))

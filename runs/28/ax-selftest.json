@@ -1,0 +1,22 @@
+{
+  "activeAfterEnd" : "false",
+  "activeAfterStart" : "true",
+  "bundleID" : "id.uwais.heylaras.mockchatgpt",
+  "deepLink" : false,
+  "endPressed" : true,
+  "firstStart" : "verified(method: \"ChatGPT Desktop (Aksesibilitas)\")",
+  "firstStartSeconds" : 1.8220280408859253,
+  "found" : [
+    "Aplikasi pilihan 1.1.3 (28) di \/Users\/runner\/work\/hey-Laras\/hey-Laras\/build\/MockChatGPT.app"
+  ],
+  "frontAfter" : "Hey Laras",
+  "installed" : true,
+  "method" : "ChatGPT Desktop (Aksesibilitas)",
+  "resolvedBundleID" : "id.uwais.heylaras.mockchatgpt",
+  "resolvedPath" : "\/Users\/runner\/work\/hey-Laras\/hey-Laras\/build\/MockChatGPT.app",
+  "resolvedVersion" : "1.1.3 (28)",
+  "scan" : "ChatGPT pid 8355 (id.uwais.heylaras.mockchatgpt)\n== Menu ==\n  AXMenuBarItem [AXPress]: Apple\n      AXMenuItem [AXPress]: About This Mac | _aboutThisMacRequested:\n      AXMenuItem [AXPress]: System Information | _systemInformationRequested:\n      AXMenuItem (nonaktif) [AXPress]: \n      AXMenuItem [AXPress]: System Settings…, 1 updates | _systemSettingsRequested:\n      AXMenuItem [AXPress]: App Store | _appStoreRequested:\n      AXMenuItem (nonaktif) [AXPress]: \n      AXMenuItem [AXPress]: Recent Items | _recentsRequested:\n          AXMenuItem (nonaktif) [AXPress]: Applications\n          AXMenuItem [AXPress]: Installer | _recentItemRequested:\n          AXMenuItem [AXPress]: Show “Installer” in Finder | _recentItemRequested:\n          AXMenuItem [AXPress]: System Settings | _recentItemRequested:\n          AXMenuItem [AXPress]: Show “System Settings” in Finder | _recentItemRequested:\n          AXMenuItem (nonaktif) [AXPress]: \n          AXMenuItem (nonaktif) [AXPress]: Documents\n          AXMenuItem [AXPress]: AnkaGuestAddons.pkg | _recentItemRequested:\n          AXMenuItem [AXPress]: Show “AnkaGuestAddons.pkg” in Finder | _recentItemRequested:\n          AXMenuItem (nonaktif) [AXPress]: \n          AXMenuItem (nonaktif) [AXPress]: Servers\n          AXMenuItem (nonaktif) [AXPress]: \n          AXMenuItem [AXPress]: Clear Menu | _clearRecentItemsRequested:\n      AXMenuItem (nonaktif) [AXPress]: \n      AXMenuItem [AXPress]: Force Quit… | _forceQuitPanelRequested:\n      AXMenuItem [AXPress]: Force Quit MockChatGPT | _forceQuitRequested:\n      AXMenuItem (nonaktif) [AXPress]: \n      AXMenuItem [AXPress]: Sleep | _sleepRequested:\n      AXMenuItem [AXPress]: Restart… | _restartRequested:\n      AXMenuItem [AXPress]: Restart | _restartNowRequested:\n      AXMenuItem [AXPress]: Shut Down… | _shutDownRequested:\n      AXMenuItem [AXPress]: Shut Down | _shutDownNowRequested:\n      AXMenuItem (nonaktif) [AXPress]: \n      AXMenuItem [AXPress]: Lock Screen | _lockScreenRequested:\n      AXMenuItem [AXPress]: Log Out Anka… | _logOutRequested:\n      AXMenuItem [AXPress]: Log Out Anka | _logOutNowRequested:\n      AXMenuItem (nonaktif) [AXPress]: \n  AXMenuBarItem [AXPress]: MockChatGPT\n      AXMenuItem [AXPress]: Quit | terminate:\n  AXMenuBarItem [AXPress]: File\n      AXMenuItem [AXPress]: New Chat | newChat\n== Jendela 1: Mock ChatGPT ==\nAXWindow: Mock ChatGPT\n    AXButton [AXPress]: Dictate\n    AXButton [AXPress]: Start voice mode\n  AXButton [AXPress]: \n  AXButton (nonaktif) [AXPress]: \n  AXButton (nonaktif) [AXPress]: \n== Jumlah elemen per peran ==\nAXButton: 5, AXGroup: 3, AXStaticText: 2, AXWindow: 1\n\n== Kandidat tombol Voice ==\n120 AXButton: start voice mode\n== Tanda Voice aktif ==\n(tidak ada)",
+  "secondStart" : "alreadyActive",
+  "selection" : "custom",
+  "trusted" : true
+}
