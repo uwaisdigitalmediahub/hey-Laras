@@ -4,6 +4,13 @@ Laporan ini jujur: yang tertulis "lulus" benar-benar dijalankan. Yang belum bisa
 
 
 
+
+## v1.1.3 (28 Desember 2026, GitHub Actions macos-15)
+- 64 uji unit lolos.
+- Uji baru "aplikasi lain di depan": TextEdit di depan dan Hey Laras di latar (tidak aktif). Tiruan ChatGPT baru dibawa ke depan, pintasan Control+Shift+V terkirim ke tiruan itu, Voice terverifikasi (11 dtk, termasuk 8 dtk mencari tombol yang memang tidak ada di tiruan), panggilan kedua `alreadyActive`.
+- Tiruan ChatGPT Classic: tombol Voice 1,8 dtk. ChatGPT baru asli (belum login): terbuka dan dibawa ke depan, hasil jujur `pressedUnverified`.
+- Belum diuji: Stage Manager dan ChatGPT yang sudah login di Mac mini pengguna.
+
 ## v1.1.2 (27 Desember 2026, GitHub Actions macos-15, run 24)
 - 64 uji unit lolos, termasuk uji baru: kebisingan tetap -40 dBFS tidak lagi membuat status bicara macet, ucapan sesudahnya tetap terdeteksi; "Heylaras" tersambung dikenali.
 - Uji wake word dengan 45 rekaman positif dan 30 negatif (suara sintetis): en-US + model khusus 38/45 terdeteksi, 0/30 salah aktif, median 1,26 dtk (sama dengan v1.0). en-US tanpa model 33/45 (sebelumnya 31/45). en-ID 34/45. id-ID tidak tersedia lokal di Mac virtual.
